@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#061123" />
   <meta name="description" content="الموقع الرسمي لصالون حلاقة فلاح الحسن — حمّل تطبيق الأندرويد أو افتح نسخة الويب للآيفون والمتصفح." />
+  <script>
+    // Auto-redirect installed PWA or notification opens straight to the Web App (app.html)
+    (function () {
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      var hasOsParam = location.search.indexOf('onesignal') !== -1 || location.search.indexOf('open=app') !== -1;
+      if (isStandalone || hasOsParam) {
+        window.location.replace('./app.html' + location.search);
+      }
+    })();
+  </script>
   <title>حلاقة فلاح الحسن | الموقع الرسمي وتحميل التطبيق</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
