@@ -207,12 +207,18 @@
 
       <div style="text-align:center;color:var(--muted);font-size:12px;margin:16px 0;">أو عبر البريد الإلكتروني</div>
 
-      <input id="authEmail" class="input" type="email" placeholder="البريد الإلكتروني" style="direction:ltr;" />
-      <input id="authPass" class="input" type="password" placeholder="كلمة المرور" style="direction:ltr;" />
+      <input id="authEmail" class="input" type="email" placeholder="البريد الإلكتروني" style="direction:ltr;" autocomplete="email" />
+      <div style="position:relative;">
+        <input id="authPass" class="input" type="password" placeholder="كلمة المرور" style="direction:ltr;padding-left:62px;" autocomplete="current-password" />
+        <button type="button" id="btnTogglePass" onclick="toggleAuthPass()" style="position:absolute;left:10px;top:50%;transform:translateY(-38%);background:none;border:none;color:var(--emerald);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">إظهار</button>
+      </div>
+      <div style="text-align:left;margin-top:8px;">
+        <button type="button" onclick="resetPasswordEmail()" style="background:none;border:none;color:var(--gold);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">نسيت كلمة المرور؟</button>
+      </div>
 
-      <div class="btn-row" style="margin-top:14px;">
-        <button type="button" class="btn btn-gold" onclick="loginEmail(false)">تسجيل دخول</button>
-        <button type="button" class="btn btn-outline" onclick="loginEmail(true)">حساب جديد</button>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" id="btnEmailSignIn" class="btn btn-gold" onclick="loginEmail(false)">تسجيل دخول</button>
+        <button type="button" id="btnEmailSignUp" class="btn btn-outline" onclick="loginEmail(true)">حساب جديد</button>
       </div>
 
       <div style="text-align:center;margin-top:16px;">
@@ -474,16 +480,38 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
-    // OneSignal Web Push v16 Setup
+    // Cleanup any legacy conflicting sw.js so OneSignalSDKWorker.js controls / cleanly!
+    async function cleanupLegacyServiceWorkers() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const reg of regs) {
+          const scriptUrl = (reg.active && reg.active.scriptURL) || (reg.installing && reg.installing.scriptURL) || '';
+          if (scriptUrl.endsWith('/sw.js')) {
+            await reg.unregister();
+          } else if (scriptUrl.includes('OneSignalSDKWorker')) {
+            reg.update().catch(() => {});
+          }
+        }
+      } catch (_) {}
+    }
+    cleanupLegacyServiceWorkers();
+
+    // OneSignal Web Push v16 Setup (Unified Worker — Web Push + PWA Auto-Update)
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
       try {
         await OneSignal.init({
           appId: "a8a30a4b-faf1-4ff2-8763-a3c777d4a28f",
           serviceWorkerPath: "/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/" },
           notifyButton: { enable: false },
           allowLocalhostAsSecureOrigin: true
         });
+        if (currentUser) {
+          await OneSignal.login(currentUser.uid).catch(() => {});
+        }
+        OneSignal.User.PushSubscription.addEventListener('change', () => refreshWebPushStatus(OneSignal));
         refreshWebPushStatus(OneSignal);
       } catch (e) {}
     });
@@ -491,14 +519,28 @@
     function refreshWebPushStatus(OneSignal) {
       try {
         const perm = OneSignal.Notifications.permission;
+        const optedIn = OneSignal.User.PushSubscription.optedIn;
+        const subId = OneSignal.User.PushSubscription.id || '';
         const sub = document.getElementById('pushStatusSub');
         const btn = document.getElementById('btnEnableWebPush');
-        if (perm) {
-          sub.textContent = 'الإشعارات الفورية مفعّلة وتعمل على هذا الجهاز';
+        if (perm && optedIn && subId) {
+          sub.textContent = `مفعّل ومتصل بنجاح (ID: ${subId.slice(0, 8)}...)`;
           sub.style.color = 'var(--emerald)';
           btn.textContent = 'مفعّل';
           btn.disabled = true;
           btn.style.opacity = '0.7';
+        } else if (Notification && Notification.permission === 'denied') {
+          sub.textContent = 'الإذن محظور بالمتصفح — فعّله من أيقونة القفل بجانب الرابط';
+          sub.style.color = 'var(--danger)';
+          btn.textContent = 'محظور';
+          btn.disabled = false;
+          btn.style.opacity = '1';
+        } else {
+          sub.textContent = 'اضغط تفعيل لاستلام إشعارات المواعيد والعروض فوراً';
+          sub.style.color = 'var(--muted)';
+          btn.textContent = 'تفعيل';
+          btn.disabled = false;
+          btn.style.opacity = '1';
         }
       } catch (_) {}
     }
@@ -508,17 +550,29 @@
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isIos && !isStandalone) {
         openModal('installHelpModal');
-        showToast('على الآيفون: ثبّت التطبيق على الشاشة الرئيسية أولاً لتفعيل الإشعارات');
+        showToast('على الآيفون: ثبّت التطبيق على الشاشة الرئيسية أولاً ثم افتحه من الأيقونة لتفعيل الإشعارات');
         return;
       }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+        showToast('الإشعارات محظورة لهذا الموقع — افتح إعدادات الموقع من أيقونة القفل واسمح بالإشعارات');
+        return;
+      }
+      showToast('جاري تفعيل الإشعارات الفورية...');
       window.OneSignalDeferred.push(async function(OneSignal) {
         try {
+          await cleanupLegacyServiceWorkers();
           await OneSignal.Notifications.requestPermission();
+          await OneSignal.User.PushSubscription.optIn();
           if (currentUser) await OneSignal.login(currentUser.uid);
           refreshWebPushStatus(OneSignal);
-          showToast('تم تفعيل الإشعارات الفورية بنجاح');
+          const subId = OneSignal.User.PushSubscription.id || '';
+          if (subId) {
+            showToast('تم تفعيل وربط إشعارات الويب بنجاح');
+          } else {
+            showToast('تم منح الإذن — أعد تحديث الصفحة لإكمال تسجيل الاشتراك');
+          }
         } catch (e) {
-          showToast('تأكد من تفعيل منصة Web في لوحة OneSignal ومنح الإذن بالمتصفح');
+          showToast('تعذر التفعيل: تأكد من فتح الموقع بمتصفح Chrome أو من الشاشة الرئيسية');
         }
       });
     }
@@ -529,9 +583,6 @@
     const smartInstallBtn = document.getElementById('btnSmartInstall');
     if (isStandaloneNow) {
       smartInstallBtn.style.display = 'none';
-    }
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1004,10 +1055,9 @@
     async function finishCompleteProfile() {
       if (!currentUser) return;
       const name = document.getElementById('cpName').value.trim();
-      const digits = normalizeArabicDigits(document.getElementById('cpPhone').value.trim()).replace(/\D/g, '');
-      const phone = (digits.length === 10 && digits.startsWith('7')) ? '0' + digits : digits;
+      const phone = validateIraqPhoneWeb(document.getElementById('cpPhone').value.trim());
       if (name.length < 2) { showToast('يرجى إدخال اسمك الكامل'); return; }
-      if (phone.length < 10) { showToast('يرجى إدخال رقم هاتف عراقي صحيح (07XXXXXXXXX)'); return; }
+      if (!phone) { showToast('يرجى إدخال رقم هاتف عراقي صحيح يبدأ بـ 077 / 078 / 079 / 075'); return; }
       await db.ref('users/' + currentUser.uid).update({ name, phone, isProfileComplete: true });
       db.ref('phone_index/' + phone).set(currentUser.uid).catch(() => {});
       showToast('أهلاً بك في حلاقة فلاح الحسن');
@@ -1090,6 +1140,35 @@
         showToast('تأكد من إضافة رابط الموقع في Firebase Authorized Domains');
       }
     }
+
+    function toggleAuthPass() {
+      const inp = document.getElementById('authPass');
+      const btn = document.getElementById('btnTogglePass');
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'إخفاء'; }
+      else { inp.type = 'password'; btn.textContent = 'إظهار'; }
+    }
+
+    async function resetPasswordEmail() {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) { showToast('اكتب بريدك الإلكتروني أولاً لاستعادة كلمة المرور'); return; }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showToast('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني');
+      } catch (e) {
+        showToast('تعذر إرسال الرابط: تأكد من صحة البريد الإلكتروني');
+      }
+    }
+
+    function validateIraqPhoneWeb(raw) {
+      const d = normalizeArabicDigits(raw).replace(/\D/g, '');
+      let local = d;
+      if (d.startsWith('00964') && d.length === 15) local = '0' + d.slice(5);
+      else if (d.startsWith('964') && d.length === 13) local = '0' + d.slice(3);
+      else if (d.length === 10 && d.startsWith('7')) local = '0' + d;
+      const validPrefixes = ['077', '078', '079', '075', '076'];
+      return (local.length === 11 && validPrefixes.some(p => local.startsWith(p))) ? local : null;
+    }
+
     async function loginEmail(isSignUp) {
       const email = document.getElementById('authEmail').value.trim();
       const pass = document.getElementById('authPass').value.trim();
