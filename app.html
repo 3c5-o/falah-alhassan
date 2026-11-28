@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#061123" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="فلاح الحسن" />
+  <title>تطبيق حلاقة فلاح الحسن</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- OneSignal Web Push SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <style>
+    :root {
+      --bg: #061123;
+      --surface: #121C2E;
+      --elevated: #19263D;
+      --border: #253654;
+      --gold: #E2B96F;
+      --gold-deep: #B89048;
+      --gold-soft: #2A241A;
+      --emerald: #22C58B;
+      --emerald-soft: #102B26;
+      --danger: #EF5350;
+      --danger-soft: #2E1721;
+      --wa: #25D366;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --on-accent: #061123;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    svg { flex-shrink: 0; }
+
+    /* Screen 1: Royal Splash Screen */
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 200; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease;
+    }
+    #splashScreen.hide { opacity: 0; pointer-events: none; }
+    .splash-logo { width: 152px; height: 152px; border-radius: 34px; box-shadow: 0 18px 50px rgba(226,185,111,0.16); }
+    .splash-title { font-size: 24px; font-weight: 900; color: var(--gold); margin-top: 16px; }
+    .splash-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .splash-loader { width: 120px; height: 3px; background: var(--elevated); border-radius: 99px; margin-top: 28px; overflow: hidden; }
+    .splash-loader span { display: block; height: 100%; width: 45%; background: linear-gradient(90deg, var(--gold), var(--emerald)); border-radius: 99px; animation: slide 1.1s infinite ease-in-out; }
+    @keyframes slide { 0% { transform: translateX(120%); } 100% { transform: translateX(-220%); } }
+
+    /* Screen 2: Auth & Complete Profile Gate */
+    #authGate, #completeProfileGate {
+      width: 100%; max-width: 480px; min-height: 100vh; padding: 28px 20px;
+      display: none; flex-direction: column; justify-content: center;
+    }
+    .auth-card {
+      background: var(--surface); border: 1.2px solid var(--gold); border-radius: 24px;
+      padding: 26px 20px; box-shadow: 0 22px 55px rgba(0,0,0,0.45);
+    }
+
+    /* Screen 3: Main App Shell */
+    #mainAppShell {
+      width: 100%; max-width: 520px; min-height: 100vh; padding: 14px 16px 90px; display: none;
+    }
+    .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .top-logo { width: 44px; height: 44px; border-radius: 13px; border: 1.2px solid var(--gold); }
+    .top-info { flex: 1; }
+    .top-title { font-size: 17px; font-weight: 900; color: var(--gold); line-height: 1.15; }
+    .top-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--emerald); margin-top: 2px; }
+    .top-status .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .top-status.full { color: var(--gold); }
+    .top-status.closed { color: var(--danger); }
+
+    .top-icon-btn {
+      position: relative; width: 42px; height: 42px; border-radius: 13px;
+      background: var(--elevated); border: 1px solid var(--border); color: var(--gold);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .top-icon-btn.install-accent { border-color: rgba(34,197,139,0.5); color: var(--emerald); background: var(--emerald-soft); }
+    .badge-count {
+      position: absolute; top: -4px; left: -4px; min-width: 19px; height: 19px; border-radius: 99px;
+      background: var(--danger); color: #fff; font-size: 10px; font-weight: 800;
+      display: none; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid var(--bg);
+    }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px; }
+    .card.gold { border-color: var(--gold); }
+    .hero-card { position: relative; border-radius: 20px; overflow: hidden; border: 1.2px solid var(--gold); margin-bottom: 14px; min-height: 192px; background: #0c172a; }
+    .hero-img { width: 100%; height: 202px; object-fit: cover; opacity: 0.48; display: block; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,17,35,0.18) 0%, rgba(6,17,35,0.94) 88%); padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .closed-banner { display: none; background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); border-radius: 14px; padding: 11px 13px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px; }
+
+    .btn {
+      height: 46px; padding: 0 18px; border-radius: 13px; border: none; font-family: inherit;
+      font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(90deg, var(--gold), var(--gold-deep)); color: var(--on-accent); }
+    .btn-emerald { background: var(--emerald); color: var(--on-accent); }
+    .btn-wa { background: var(--wa); color: var(--on-accent); }
+    .btn-outline { background: var(--elevated); border: 1px solid var(--border); color: var(--text); }
+    .btn-gold-soft { background: var(--gold-soft); border: 1px solid var(--gold); color: var(--gold); }
+    .btn-danger-soft { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); }
+    .btn-google { background: #fff; color: #111; }
+    .btn-full { width: 100%; }
+    .btn-sm { height: 38px; padding: 0 14px; font-size: 12px; border-radius: 11px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-row .btn { flex: 1; }
+
+    .input, select.input {
+      width: 100%; height: 48px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 13px; padding: 0 14px; color: var(--text); font-family: inherit; font-size: 13.5px; margin-top: 6px;
+    }
+    .label { display: block; font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 12px; }
+    .sec-title { font-size: 15px; font-weight: 800; color: var(--gold); margin: 14px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip { padding: 7px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--elevated); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
+    .srv-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .day-card { background: var(--elevated); border: 1.2px solid var(--border); border-radius: 14px; padding: 11px 6px; text-align: center; cursor: pointer; }
+    .day-card.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
+    .day-card b { display: block; font-size: 14px; }
+    .day-card span { font-size: 11px; opacity: 0.85; }
+    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .slot-btn { padding: 10px 4px; border-radius: 11px; background: var(--elevated); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .slot-btn.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
+    .slot-btn.taken { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); cursor: not-allowed; opacity: 0.65; }
+    .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .pay-opt { height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--elevated); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .pay-opt.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
+    .addon-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+    .addon-row input { width: 18px; height: 18px; accent-color: var(--gold); }
+
+    .ticket { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .pill { padding: 4px 11px; border-radius: 99px; font-size: 11px; font-weight: 800; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold); }
+    .pill.ok { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .pill.bad { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    .avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stat-box { background: var(--elevated); border-radius: 13px; padding: 10px; text-align: center; }
+    .stat-box b { display: block; font-size: 18px; color: var(--gold); }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+    .stamps { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .stamp { flex: 1; max-width: 52px; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed var(--border); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
+    .stamp.done { background: var(--gold); border-style: solid; border-color: var(--gold); color: var(--on-accent); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
+      height: 68px; background: rgba(18, 28, 46, 0.97); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,8,20,0.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-bg.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto; background: var(--surface); border: 1.2px solid var(--gold); border-radius: 22px; padding: 20px; }
+    .toast { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); background: var(--elevated); border: 1px solid var(--gold); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 150; display: none; max-width: 90%; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: ROYAL SPLASH SCREEN -->
+  <div id="splashScreen">
+    <img src="./assets/icon-512.png" alt="حلاقة فلاح الحسن" class="splash-logo" />
+    <div class="splash-title">حلاقة فلاح الحسن</div>
+    <div class="splash-sub">الحجز الملكي الذكي</div>
+    <div class="splash-loader"><span></span></div>
+  </div>
+
+  <!-- SCREEN 2: AUTH SCREEN (Google + Email) -->
+  <div id="authGate">
+    <div class="auth-card">
+      <div style="text-align:center;">
+        <img src="./assets/icon-192.png" alt="FH" style="width:92px;height:92px;border-radius:24px;border:1.5px solid var(--gold);" />
+        <h1 style="font-size:21px;font-weight:900;color:var(--gold);margin-top:12px;">حلاقة فلاح الحسن</h1>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">سجّل دخولك للوصول السريع لحجوزاتك ونقاط الولاء</p>
+      </div>
+
+      <button type="button" class="btn btn-google btn-full" style="margin-top:20px;" onclick="loginGoogle()">
+        <svg width="19" height="19" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.07.72-2.44 1.15-4.05 1.15-3.12 0-5.76-2.11-6.7-4.94H1.3v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.3V6.61H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.39l4-3.09z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.61l4 3.09C6.24 6.87 8.88 4.76 12 4.76z"/></svg>
+        <span>المتابعة بحساب Google</span>
+      </button>
+
+      <div style="text-align:center;color:var(--muted);font-size:12px;margin:16px 0;">أو عبر البريد الإلكتروني</div>
+
+      <input id="authEmail" class="input" type="email" placeholder="البريد الإلكتروني" style="direction:ltr;" />
+      <input id="authPass" class="input" type="password" placeholder="كلمة المرور" style="direction:ltr;" />
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" class="btn btn-gold" onclick="loginEmail(false)">تسجيل دخول</button>
+        <button type="button" class="btn btn-outline" onclick="loginEmail(true)">حساب جديد</button>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;">
+        <a href="./index.html" style="font-size:12px;color:var(--muted);text-decoration:underline;">العودة لصفحة تحميل تطبيق الأندرويد</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETE PROFILE GATE (For first-time accounts missing phone) -->
+  <div id="completeProfileGate">
+    <div class="auth-card">
+      <div style="text-align:center;">
+        <img id="cpAvatar" src="./assets/icon-192.png" class="avatar" alt="avatar" />
+        <h2 style="font-size:19px;font-weight:900;color:var(--gold);margin-top:10px;">إكمال بيانات حسابك</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">أدخل اسمك ورقم هاتفك العراقي لتأكيد مواعيدك بسهولة</p>
+      </div>
+      <label class="label">الاسم الكامل</label>
+      <input id="cpName" class="input" placeholder="مثال: أحمد علي" />
+      <label class="label">رقم الهاتف العراقي</label>
+      <input id="cpPhone" class="input" placeholder="07XXXXXXXXX" style="direction:ltr;" />
+      <button type="button" class="btn btn-gold btn-full" style="margin-top:18px;" onclick="finishCompleteProfile()">حفظ والدخول للتطبيق</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: FULL ANDROID-MIRROR APP SHELL -->
+  <div id="mainAppShell">
+    <div class="top-bar">
+      <img src="./assets/icon-192.png" alt="FH" class="top-logo" />
+      <div class="top-info">
+        <div class="top-title">حلاقة فلاح الحسن</div>
+        <div id="topStatusRow" class="top-status">
+          <span class="dot"></span>
+          <span id="topStatusText">مفتوح الآن</span>
+        </div>
+      </div>
+
+      <!-- Smart Install Icon in Top Bar (auto-hides once installed as standalone PWA!) -->
+      <button type="button" class="top-icon-btn install-accent" id="btnSmartInstall" title="تثبيت على الشاشة الرئيسية" aria-label="تثبيت على الشاشة الرئيسية">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+
+      <!-- Notifications Icon with Live Unread Count -->
+      <button type="button" class="top-icon-btn" id="btnOpenNotifs" title="الإشعارات" aria-label="الإشعارات">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge-count" id="notifBadge">0</span>
+      </button>
+    </div>
+
+    <div id="closedBanner" class="closed-banner"></div>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-view active">
+      <div class="hero-card">
+        <img src="./assets/studio.jpg" alt="حلاقة فلاح الحسن" class="hero-img" />
+        <div class="hero-overlay">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:4px;">أهلاً بك، <span id="homeWelcomeName">ضيفنا</span></div>
+          <div style="font-size:20px;font-weight:900;color:#fff;">جاهز لإطلالة ملكية؟</div>
+          <div id="heroWorkHours" style="font-size:12px;color:var(--emerald);margin-top:3px;font-weight:700;"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-gold btn-sm" onclick="switchTab('book')">احجز موعدك الآن</button>
+            <button type="button" class="btn btn-wa btn-sm" id="btnHomeWa">واتساب</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="offerCard" class="card gold" style="display:none;background:linear-gradient(135deg,#2A241A,#19263D);">
+        <div style="font-size:11px;font-weight:800;color:var(--gold);">عرض خاص متاح الآن</div>
+        <div id="offerTitle" style="font-size:16px;font-weight:900;margin-top:3px;"></div>
+        <div id="offerSubtitle" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+        <button type="button" class="btn btn-gold btn-sm btn-full" style="margin-top:10px;" onclick="switchTab('book')">احجز العرض الآن</button>
+      </div>
+
+      <div class="sec-title">
+        <span>قائمة الخدمات</span>
+        <span id="srvCount" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+      <div id="catChips" class="chips-scroll"></div>
+      <div id="servicesList" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- TAB 2: BOOKING -->
+    <section id="tab-book" class="tab-view">
+      <div class="card">
+        <div style="font-size:17px;font-weight:900;color:var(--gold);">حجز موعد جديد</div>
+        <label class="label">1. اختر الخدمة</label>
+        <select id="selService" class="input"></select>
+
+        <div id="addonsSection" style="display:none;">
+          <label class="label">2. الإضافات السريعة</label>
+          <div id="addonsBox"></div>
+        </div>
+
+        <label class="label">3. اختر اليوم</label>
+        <div id="daysGrid" class="days-grid"></div>
+
+        <label class="label">4. الأوقات المتاحة</label>
+        <div id="workHoursHint" style="font-size:11.5px;color:var(--emerald);margin-top:3px;"></div>
+        <div id="slotsGrid" class="slots-grid"></div>
+
+        <label class="label">5. طريقة الدفع</label>
+        <div class="pay-row">
+          <button type="button" class="pay-opt active" id="payCashBtn" onclick="setPayMethod('cash')">كاش عند الحضور</button>
+          <button type="button" class="pay-opt" id="payMasterBtn" onclick="setPayMethod('mastercard')">تحويل ماستر كارد</button>
+        </div>
+        <div id="masterBox" class="card gold" style="display:none;margin-top:10px;margin-bottom:0;">
+          <div style="font-size:11.5px;color:var(--muted);">رقم بطاقة الماستر كارد:</div>
+          <div id="masterNumEl" style="font-size:15px;font-weight:900;color:var(--gold);direction:ltr;text-align:right;margin-top:3px;"></div>
+          <div id="masterOwnerEl" style="font-size:12px;color:var(--text);margin-top:2px;"></div>
+          <button type="button" class="btn btn-gold-soft btn-sm btn-full" style="margin-top:10px;" onclick="copyMaster()">نسخ رقم البطاقة</button>
+        </div>
+
+        <div id="freeCutCard" class="card gold" style="display:none;margin-top:12px;margin-bottom:0;background:var(--gold-soft);">
+          <div style="font-size:13px;font-weight:800;color:var(--gold);">مكافأة الولاء — حلاقة مجانية متاحة</div>
+          <label class="addon-row" style="margin-top:4px;">
+            <input type="checkbox" id="cbFreeCut" onchange="updateBookingSummary()" />
+            <span>تفعيل الحلاقة المجانية لهذا الموعد (0 د.ع)</span>
+          </label>
+        </div>
+
+        <label class="label">ملاحظة للحلاق (اختياري)</label>
+        <input id="inpNote" class="input" placeholder="مثال: تدريج أوروبي + تحديد لحية" />
+
+        <div id="bookingSummary" class="card" style="background:var(--elevated);margin-top:14px;font-size:12.5px;line-height:1.75;"></div>
+
+        <button type="button" class="btn btn-gold btn-full" onclick="submitBooking()">تأكيد الحجز الآن</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY BOOKINGS -->
+    <section id="tab-bookings" class="tab-view">
+      <div class="sec-title" style="margin-top:0;"><span>مواعيدي وتذاكر الحجز</span></div>
+      <div id="myBookingsList"></div>
+    </section>
+
+    <!-- TAB 4: PROFILE & DEBTS -->
+    <section id="tab-profile" class="tab-view">
+      <div class="card gold">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img id="profAvatar" src="./assets/icon-192.png" class="avatar" alt="avatar" />
+          <div style="flex:1;">
+            <div id="profName" style="font-size:17px;font-weight:900;"></div>
+            <div id="profPhone" style="font-size:12px;color:var(--muted);"></div>
+            <span id="profRank" class="pill" style="display:inline-block;margin-top:5px;">عضو كلاسيك</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><b id="stVisits">0</b><span>الزيارات</span></div>
+          <div class="stat-box"><b id="stPoints">0</b><span>النقاط</span></div>
+          <div class="stat-box"><b id="stFree">0</b><span>مجانية</span></div>
+        </div>
+      </div>
+
+      <!-- OneSignal Web Push Activation Card -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:var(--text);">الإشعارات الفورية</div>
+            <div id="pushStatusSub" style="font-size:11.5px;color:var(--muted);">استلم إشعارات المواعيد والعروض فوراً</div>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnEnableWebPush" onclick="enableWebPush()">تفعيل</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:800;color:var(--gold);">بطاقة الولاء (5 حلاقات + 1 مجانية)</div>
+        <div id="loyaltyStamps" class="stamps"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:14px;font-weight:800;">الحساب الآجل (الديون)</div>
+          <div id="debtAmountEl" style="font-size:15px;font-weight:900;color:var(--emerald);">خالص</div>
+        </div>
+        <div id="debtHistoryList" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:800;color:var(--gold);">تعديل بيانات الحساب</div>
+        <input id="editName" class="input" placeholder="الاسم الكامل" />
+        <input id="editPhone" class="input" placeholder="07XXXXXXXXX" style="direction:ltr;" />
+        <button type="button" class="btn btn-gold-soft btn-sm btn-full" style="margin-top:10px;" onclick="saveProfileInfo()">حفظ التعديلات</button>
+      </div>
+
+      <button type="button" class="btn btn-danger-soft btn-full" onclick="openModal('logoutModal')">تسجيل الخروج من الحساب</button>
+    </section>
+
+    <!-- Bottom 4-Tab Navigation (Clean SVG Icons — Zero Emojis!) -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-book" onclick="switchTab('book')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>احجز</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-bookings" onclick="switchTab('bookings')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+        <span>حجوزاتي</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>حسابي</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modals -->
+  <div id="notifsModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <b style="font-size:16px;color:var(--gold);">الإشعارات</b>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('notifsModal')">إغلاق</button>
+      </div>
+      <div id="notifsList"></div>
+    </div>
+  </div>
+
+  <div id="installHelpModal" class="modal-bg">
+    <div class="modal-card" style="text-align:center;">
+      <img src="./assets/icon-192.png" alt="FH" style="width:66px;height:66px;border-radius:16px;border:1.5px solid var(--gold);" />
+      <h3 style="font-size:17px;font-weight:900;color:var(--gold);margin-top:12px;">تثبيت التطبيق على الشاشة الرئيسية</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px;text-align:right;line-height:1.9;">
+        • <b>للآيفون (Safari):</b> اضغط زر المشاركة بالأسفل ثم اختر <b>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</b> وبعدها افتح التطبيق من الأيقونة لتفعيل الإشعارات.<br/>
+        • <b>للأندرويد (Chrome):</b> اضغط قائمة المتصفح بالأعلى ثم اختر <b>تثبيت التطبيق / الإضافة إلى الشاشة الرئيسية</b>.
+      </p>
+      <button class="btn btn-gold btn-full" style="margin-top:16px;" onclick="closeModal('installHelpModal')">حسناً</button>
+    </div>
+  </div>
+
+  <div id="logoutModal" class="modal-bg">
+    <div class="modal-card" style="text-align:center;">
+      <h3 style="font-size:17px;font-weight:900;">تسجيل الخروج من الحساب</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">بياناتك ونقاط الولاء وحجوزاتك محفوظة بأمان ويمكنك العودة بأي وقت.</p>
+      <div class="btn-row" style="margin-top:18px;">
+        <button class="btn btn-outline" onclick="closeModal('logoutModal')">تراجع</button>
+        <button class="btn" style="background:var(--danger);color:#fff;" onclick="confirmLogout()">نعم، خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase v9 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBBxi7QaM883aP3buWFiKHKKxs4JiO9pxE",
+      authDomain: "fhhh-b569e.firebaseapp.com",
+      databaseURL: "https://fhhh-b569e-default-rtdb.firebaseio.com",
+      projectId: "fhhh-b569e",
+      storageBucket: "fhhh-b569e.firebasestorage.app",
+      messagingSenderId: "727520197043",
+      appId: "1:727520197043:android:6db2bb3dcbd0f8e1d833c6"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    // OneSignal Web Push v16 Setup
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.init({
+          appId: "a8a30a4b-faf1-4ff2-8763-a3c777d4a28f",
+          serviceWorkerPath: "/OneSignalSDKWorker.js",
+          notifyButton: { enable: false },
+          allowLocalhostAsSecureOrigin: true
+        });
+        refreshWebPushStatus(OneSignal);
+      } catch (e) {}
+    });
+
+    function refreshWebPushStatus(OneSignal) {
+      try {
+        const perm = OneSignal.Notifications.permission;
+        const sub = document.getElementById('pushStatusSub');
+        const btn = document.getElementById('btnEnableWebPush');
+        if (perm) {
+          sub.textContent = 'الإشعارات الفورية مفعّلة وتعمل على هذا الجهاز';
+          sub.style.color = 'var(--emerald)';
+          btn.textContent = 'مفعّل';
+          btn.disabled = true;
+          btn.style.opacity = '0.7';
+        }
+      } catch (_) {}
+    }
+
+    function enableWebPush() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isIos && !isStandalone) {
+        openModal('installHelpModal');
+        showToast('على الآيفون: ثبّت التطبيق على الشاشة الرئيسية أولاً لتفعيل الإشعارات');
+        return;
+      }
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          if (currentUser) await OneSignal.login(currentUser.uid);
+          refreshWebPushStatus(OneSignal);
+          showToast('تم تفعيل الإشعارات الفورية بنجاح');
+        } catch (e) {
+          showToast('تأكد من تفعيل منصة Web في لوحة OneSignal ومنح الإذن بالمتصفح');
+        }
+      });
+    }
+
+    // Smart Install Icon (Auto-hides when running as installed Home Screen PWA!)
+    let deferredInstallPrompt = null;
+    const isStandaloneNow = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const smartInstallBtn = document.getElementById('btnSmartInstall');
+    if (isStandaloneNow) {
+      smartInstallBtn.style.display = 'none';
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      smartInstallBtn.style.display = 'none';
+      showToast('تم تثبيت التطبيق على شاشتك الرئيسية بنجاح');
+    });
+    smartInstallBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        openModal('installHelpModal');
+      }
+    });
+
+    // App State
+    let shopSettings = { status: 'open', slotIntervalMin: 30, morningEnabled: true, eveningEnabled: true };
+    let services = [];
+    let addons = [];
+    let allBookings = [];
+    let currentUser = null;
+    let currentUserData = null;
+    let selectedCategory = 'الكل';
+    let selectedDay = 'اليوم';
+    let selectedSlot = null;
+    let paymentMethod = 'cash';
+    let mergedNotifications = [];
+    let splashDone = false;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const preselectServiceId = urlParams.get('service');
+
+    setTimeout(() => {
+      splashDone = true;
+      document.getElementById('splashScreen').classList.add('hide');
+    }, 1050);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = 'none', 3200);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function fmtIqd(n) { return Number(n || 0).toLocaleString('en-US') + ' د.ع'; }
+    function normalizeArabicDigits(s) { return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+    function normalizeWhatsApp(raw) {
+      const d = normalizeArabicDigits(raw).replace(/\D/g, '');
+      if (d.startsWith('00964') && d.length >= 15) return d.slice(2);
+      if (d.startsWith('964') && d.length >= 13) return d;
+      if (d.startsWith('0') && d.length === 11) return '964' + d.slice(1);
+      if (d.length === 10 && d.startsWith('7')) return '964' + d;
+      return d;
+    }
+    function openWhatsApp(rawPhone, msg) {
+      const intl = normalizeWhatsApp(rawPhone);
+      if (intl.length < 10) { showToast('لم يتم إضافة رقم واتساب الصالون بعد'); return; }
+      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function showScreen(screenId) {
+      document.getElementById('authGate').style.display = screenId === 'authGate' ? 'flex' : 'none';
+      document.getElementById('completeProfileGate').style.display = screenId === 'completeProfileGate' ? 'flex' : 'none';
+      document.getElementById('mainAppShell').style.display = screenId === 'mainAppShell' ? 'block' : 'none';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'book') { renderDays(); renderSlots(); updateBookingSummary(); }
+      if (tab === 'bookings') renderMyBookings();
+    }
+
+    function parseTimeToMin(part) {
+      const clean = normalizeArabicDigits(String(part || '').trim()).replace(/\s+/g, '');
+      const m = clean.match(/(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      const isNight = part.includes('ليلاً');
+      const isPm = /مساء|عصر|ظهر|م|PM/i.test(part);
+      const isAm = /صباح|ص|AM/i.test(part) || isNight;
+      if (isNight && h === 12) h = 0;
+      else if (isPm && !isNight && h < 12) h += 12;
+      else if (isAm && h === 12) h = 0;
+      return h * 60 + min;
+    }
+    function fmtMinArabic(total) {
+      const w = ((total % 1440) + 1440) % 1440;
+      const h24 = Math.floor(w / 60), m = w % 60;
+      const h12 = h24 === 0 ? 12 : (h24 > 12 ? h24 - 12 : h24);
+      let p = 'ليلاً';
+      if (h24 >= 5 && h24 <= 11) p = 'صباحاً';
+      else if (h24 >= 12 && h24 <= 14) p = 'ظهراً';
+      else if (h24 >= 15 && h24 <= 17) p = 'عصراً';
+      else if (h24 >= 18 && h24 <= 23) p = 'مساءً';
+      return `${h12}:${String(m).padStart(2, '0')} ${p}`;
+    }
+    function getDynamicSlots(dayLabel) {
+      const step = shopSettings.slotIntervalMin === 60 ? 60 : 30;
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes() + 15;
+      const isToday = dayLabel === 'اليوم';
+      const out = [];
+      const addRange = (s, e) => {
+        const realEnd = e <= s ? e + 1440 : e;
+        const last = Math.max(s, realEnd - step);
+        for (let cur = s; cur <= last && out.length < 60; cur += step) {
+          if (!isToday || cur >= nowMin) {
+            const lbl = fmtMinArabic(cur);
+            if (!out.includes(lbl)) out.push(lbl);
+          }
+        }
+      };
+      if (shopSettings.morningStart || shopSettings.eveningStart) {
+        if (shopSettings.morningEnabled !== false && shopSettings.morningStart && shopSettings.morningEnd) {
+          const s = parseTimeToMin(shopSettings.morningStart), e = parseTimeToMin(shopSettings.morningEnd);
+          if (s !== null && e !== null) addRange(s, e);
+        }
+        if (shopSettings.eveningEnabled !== false && shopSettings.eveningStart && shopSettings.eveningEnd) {
+          const s = parseTimeToMin(shopSettings.eveningStart), e = parseTimeToMin(shopSettings.eveningEnd);
+          if (s !== null && e !== null) addRange(s, e);
+        }
+        return out;
+      }
+      addRange(10 * 60, 23 * 60);
+      return out;
+    }
+
+    // Live Firebase Sync
+    db.ref('shop_settings').on('value', (snap) => {
+      shopSettings = Object.assign({ status: 'open', slotIntervalMin: 30, morningEnabled: true, eveningEnabled: true }, snap.val() || {});
+      renderShopSettings();
+    });
+    db.ref('services').on('value', (snap) => {
+      services = [];
+      snap.forEach((c) => { const v = c.val(); if (v) services.push(Object.assign({ id: c.key }, v)); });
+      renderHomeServices();
+      renderBookingServices();
+      if (preselectServiceId && services.some(s => s.id === preselectServiceId)) {
+        document.getElementById('selService').value = preselectServiceId;
+        updateBookingSummary();
+      }
+    });
+    db.ref('addons').on('value', (snap) => {
+      addons = [];
+      snap.forEach((c) => { const v = c.val(); if (v) addons.push(Object.assign({ id: c.key }, v)); });
+      renderAddons();
+    });
+    db.ref('bookings').on('value', (snap) => {
+      allBookings = [];
+      snap.forEach((c) => { const v = c.val(); if (v) allBookings.push(Object.assign({ id: c.key }, v)); });
+      allBookings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderSlots();
+      renderMyBookings();
+    });
+
+    function syncNotifications() {
+      db.ref('notifications').once('value').then((snap) => {
+        const list = [];
+        const cutoff = (currentUserData && currentUserData.createdAt) ? currentUserData.createdAt : 0;
+        snap.forEach((c) => {
+          const v = c.val();
+          if (v && (!cutoff || !v.timestamp || v.timestamp >= cutoff)) list.push(v);
+        });
+        if (currentUser) {
+          db.ref('user_notifications/' + currentUser.uid).once('value').then((uSnap) => {
+            uSnap.forEach((c) => { const v = c.val(); if (v) list.push(v); });
+            mergedNotifications = list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            updateNotifBadge();
+          });
+        }
+      });
+    }
+    db.ref('notifications').on('value', () => syncNotifications());
+
+    function updateNotifBadge() {
+      const lastSeen = Number(localStorage.getItem('fh_last_seen_notif') || 0);
+      const unread = mergedNotifications.filter(n => (n.timestamp || 0) > lastSeen).length;
+      const b = document.getElementById('notifBadge');
+      if (unread > 0) { b.style.display = 'flex'; b.textContent = unread > 9 ? '9+' : String(unread); }
+      else b.style.display = 'none';
+    }
+
+    document.getElementById('btnOpenNotifs').addEventListener('click', () => {
+      const latest = mergedNotifications.reduce((m, n) => Math.max(m, n.timestamp || 0), 0);
+      localStorage.setItem('fh_last_seen_notif', String(Math.max(Date.now(), latest)));
+      updateNotifBadge();
+      const box = document.getElementById('notifsList');
+      box.innerHTML = mergedNotifications.length ? mergedNotifications.map(n => `
+        <div style="background:var(--elevated);border:1px solid var(--border);border-right:4px solid ${n.type==='debt'?'var(--danger)':(n.type==='booking'?'var(--emerald)':'var(--gold)')};border-radius:14px;padding:12px;margin-bottom:10px;">
+          <div style="font-size:13.5px;font-weight:800;">${n.title || 'إشعار'}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${n.message || ''}</div>
+          <div style="font-size:10.5px;color:var(--gold);margin-top:5px;">${n.dateLabel || ''}</div>
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">لا توجد إشعارات حالياً</div>';
+      openModal('notifsModal');
+    });
+
+    function renderShopSettings() {
+      const row = document.getElementById('topStatusRow');
+      const txt = document.getElementById('topStatusText');
+      const banner = document.getElementById('closedBanner');
+      row.className = 'top-status';
+      if (shopSettings.status === 'closed') {
+        txt.textContent = 'مغلق مؤقتاً'; row.classList.add('closed');
+        banner.style.display = 'block';
+        banner.textContent = shopSettings.closeMessage || 'الصالون مغلق مؤقتاً حالياً';
+      } else if (shopSettings.status === 'full_today') {
+        txt.textContent = 'مكتمل اليوم'; row.classList.add('full'); banner.style.display = 'none';
+      } else {
+        txt.textContent = 'مفتوح الآن'; banner.style.display = 'none';
+      }
+      document.getElementById('heroWorkHours').textContent = shopSettings.workHours || 'مفتوح يومياً حسب المواعيد المتاحة';
+      document.getElementById('btnHomeWa').onclick = () => openWhatsApp(shopSettings.whatsappNumber, 'مرحباً فلاح الحسن، أرغب بالاستفسار عن المواعيد.');
+      const oc = document.getElementById('offerCard');
+      if (shopSettings.offerTitle) {
+        oc.style.display = 'block';
+        document.getElementById('offerTitle').textContent = shopSettings.offerTitle;
+        document.getElementById('offerSubtitle').textContent = shopSettings.offerSubtitle || '';
+      } else oc.style.display = 'none';
+      document.getElementById('masterNumEl').textContent = shopSettings.masterCardNumber || 'لم يتم إضافة رقم الماستر بعد';
+      document.getElementById('masterOwnerEl').textContent = shopSettings.masterCardOwner || '';
+      renderSlots();
+    }
+
+    function renderHomeServices() {
+      const cats = ['الكل', ...new Set(services.map(s => (s.category || '').trim()).filter(Boolean))];
+      if (!cats.includes(selectedCategory)) selectedCategory = 'الكل';
+      document.getElementById('catChips').innerHTML = cats.map(c =>
+        `<div class="chip ${c===selectedCategory?'active':''}" onclick="pickCategory('${c.replace(/'/g, '')}')">${c}</div>`
+      ).join('');
+      const filtered = selectedCategory === 'الكل' ? services : services.filter(s => s.category === selectedCategory);
+      document.getElementById('srvCount').textContent = filtered.length ? `${filtered.length} خدمة` : '';
+      document.getElementById('servicesList').innerHTML = filtered.length ? filtered.map(s => `
+        <div class="srv-item">
+          <div>
+            <div style="font-size:14px;font-weight:800;">${s.name}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${s.category || 'حلاقة'} • ${s.durationMin || 30} دقيقة</div>
+            <div style="font-size:13.5px;font-weight:900;color:var(--gold);margin-top:3px;">${fmtIqd(s.priceIqd)}</div>
+          </div>
+          <button type="button" class="btn btn-gold-soft btn-sm" onclick="quickBookService('${s.id}')">احجز</button>
+        </div>
+      `).join('') : '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">لا توجد خدمات مضافة من الإدارة بعد</div>';
+    }
+    function pickCategory(c) { selectedCategory = c; renderHomeServices(); }
+    function quickBookService(id) { switchTab('book'); document.getElementById('selService').value = id; updateBookingSummary(); }
+
+    function renderBookingServices() {
+      const sel = document.getElementById('selService');
+      sel.innerHTML = services.length
+        ? services.map(s => `<option value="${s.id}">${s.name} — ${fmtIqd(s.priceIqd)} (${s.durationMin || 30} د)</option>`).join('')
+        : '<option value="">لا توجد خدمات مضافة بعد</option>';
+      sel.onchange = updateBookingSummary;
+      updateBookingSummary();
+    }
+
+    function renderAddons() {
+      const sec = document.getElementById('addonsSection');
+      if (!addons.length) { sec.style.display = 'none'; return; }
+      sec.style.display = 'block';
+      document.getElementById('addonsBox').innerHTML = addons.map(a => `
+        <label class="addon-row">
+          <input type="checkbox" class="addon-cb" value="${a.id}" data-name="${a.name}" data-price="${a.priceIqd}" onchange="updateBookingSummary()" />
+          <span>${a.name} (+${fmtIqd(a.priceIqd)})</span>
+        </label>
+      `).join('');
+    }
+
+    function renderDays() {
+      const days = ['اليوم', 'غداً', 'بعد غد'];
+      document.getElementById('daysGrid').innerHTML = days.map((d, idx) => {
+        const dt = new Date(); dt.setDate(dt.getDate() + idx);
+        const dateStr = `${String(dt.getDate()).padStart(2,'0')} / ${String(dt.getMonth()+1).padStart(2,'0')}`;
+        return `<div class="day-card ${d===selectedDay?'active':''}" onclick="pickDay('${d}')"><b>${d}</b><span>${dateStr}</span></div>`;
+      }).join('');
+    }
+    function pickDay(d) { selectedDay = d; selectedSlot = null; renderDays(); renderSlots(); updateBookingSummary(); }
+    function isSlotTaken(day, slot) { return allBookings.some(b => b.status === 'confirmed' && b.dayLabel === day && b.timeSlot === slot); }
+
+    function renderSlots() {
+      const grid = document.getElementById('slotsGrid');
+      const hint = document.getElementById('workHoursHint');
+      if (shopSettings.status === 'full_today' && selectedDay === 'اليوم') {
+        hint.textContent = 'مواعيد اليوم مكتملة — اختر غداً أو بعد غد'; grid.innerHTML = ''; return;
+      }
+      const slots = getDynamicSlots(selectedDay);
+      hint.textContent = slots.length ? (shopSettings.workHours || '') : 'لا توجد أوقات متبقية لهذا اليوم — اختر غداً أو بعد غد';
+      grid.innerHTML = slots.map(s => {
+        const taken = isSlotTaken(selectedDay, s);
+        const cls = taken ? 'slot-btn taken' : (s === selectedSlot ? 'slot-btn active' : 'slot-btn');
+        return `<button type="button" class="${cls}" ${taken ? 'disabled' : `onclick="pickSlot('${s}')"`}>${taken ? s + '<br/>محجوز' : s}</button>`;
+      }).join('');
+    }
+    function pickSlot(s) { selectedSlot = s; renderSlots(); updateBookingSummary(); }
+
+    function setPayMethod(m) {
+      paymentMethod = m;
+      document.getElementById('payCashBtn').classList.toggle('active', m === 'cash');
+      document.getElementById('payMasterBtn').classList.toggle('active', m === 'mastercard');
+      document.getElementById('masterBox').style.display = m === 'mastercard' ? 'block' : 'none';
+      updateBookingSummary();
+    }
+    function copyMaster() {
+      if (!shopSettings.masterCardNumber) { showToast('لا يوجد رقم ماستر مضاف'); return; }
+      navigator.clipboard.writeText(shopSettings.masterCardNumber).then(() => showToast('تم نسخ رقم البطاقة'));
+    }
+
+    function getSelectedBookingCalc() {
+      const selId = document.getElementById('selService').value;
+      const srv = services.find(s => s.id === selId) || services[0];
+      const chosenAddons = [...document.querySelectorAll('.addon-cb:checked')].map(el => ({
+        name: el.dataset.name, price: Number(el.dataset.price || 0)
+      }));
+      const useReward = document.getElementById('freeCutCard').style.display !== 'none' && document.getElementById('cbFreeCut').checked;
+      const discountPct = (currentUserData && currentUserData.discountPercent) ? currentUserData.discountPercent : 0;
+      const base = srv ? (useReward ? 0 : Math.round(srv.priceIqd - (srv.priceIqd * discountPct / 100))) : 0;
+      const total = Math.max(0, base + chosenAddons.reduce((a, b) => a + b.price, 0));
+      return { srv, chosenAddons, useReward, total };
+    }
+
+    function updateBookingSummary() {
+      const { srv, chosenAddons, useReward, total } = getSelectedBookingCalc();
+      const box = document.getElementById('bookingSummary');
+      if (!srv) { box.textContent = 'بانتظار إضافة الخدمات من الإدارة.'; return; }
+      const addonLine = chosenAddons.length ? `<br/>الإضافات: ${chosenAddons.map(a => a.name).join(' + ')}` : '';
+      const payLabel = paymentMethod === 'mastercard' ? 'تحويل ماستر كارد' : 'كاش عند الحضور';
+      const priceStr = total === 0 ? 'مجاني (مكافأة الولاء)' : fmtIqd(total);
+      box.innerHTML = `<b>الخدمة:</b> ${srv.name}${addonLine}<br/><b>الموعد:</b> ${selectedDay} — ${selectedSlot || 'لم يُختر بعد'}<br/><b>الدفع:</b> ${payLabel} | <b>الإجمالي:</b> <span style="color:var(--gold)">${priceStr}</span>`;
+    }
+
+    async function submitBooking() {
+      if (!currentUser) return;
+      if (shopSettings.status === 'closed') { showToast(shopSettings.closeMessage || 'المحل مغلق حالياً'); return; }
+      if (shopSettings.status === 'full_today' && selectedDay === 'اليوم') { showToast('مواعيد اليوم مكتملة — اختر غداً'); return; }
+      if (!selectedSlot) { showToast('يرجى اختيار وقت متاح أولاً'); return; }
+      const { srv, chosenAddons, useReward, total } = getSelectedBookingCalc();
+      if (!srv) return;
+
+      const id = 'BK-' + Date.now();
+      const code = '#FH-' + (1000 + Math.floor(Math.random() * 8999));
+      const noteText = document.getElementById('inpNote').value.trim();
+      const addonStr = chosenAddons.length ? 'إضافات: ' + chosenAddons.map(a => a.name).join(' + ') : '';
+      const combinedNote = [addonStr, noteText].filter(Boolean).join(' · ');
+
+      const booking = {
+        id, code, userId: currentUser.uid,
+        userName: (currentUserData && currentUserData.name) || currentUser.displayName || 'زبون',
+        userPhone: (currentUserData && currentUserData.phone) || '',
+        serviceName: srv.name, priceIqd: total, dayLabel: selectedDay, timeSlot: selectedSlot,
+        paymentMethod, note: combinedNote, usedReward: useReward, status: 'confirmed', createdAt: Date.now()
+      };
+
+      await db.ref('bookings/' + id).set(booking);
+
+      if (useReward && currentUserData) {
+        const updates = {};
+        if ((currentUserData.freeCutsAvailable || 0) > 0) updates.freeCutsAvailable = currentUserData.freeCutsAvailable - 1;
+        else updates.loyaltyPoints = Math.max(0, (currentUserData.loyaltyPoints || 0) - 5);
+        await db.ref('users/' + currentUser.uid).update(updates);
+      }
+
+      const notifyEndpoint = (shopSettings.bookingNotifyUrl && shopSettings.bookingNotifyUrl.startsWith('http'))
+        ? shopSettings.bookingNotifyUrl
+        : './api/notify-admin';
+      fetch(notifyEndpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(booking)
+      }).catch(() => {});
+
+      selectedSlot = null;
+      showToast(`تم تأكيد حجزك بنجاح (${code})`);
+      switchTab('bookings');
+    }
+
+    function renderMyBookings() {
+      const box = document.getElementById('myBookingsList');
+      if (!currentUser) return;
+      const mine = allBookings.filter(b => b.userId === currentUser.uid);
+      box.innerHTML = mine.length ? mine.map(b => {
+        const stLabel = b.status === 'done' ? 'مكتمل' : (b.status === 'cancelled' ? 'ملغى' : 'مؤكد');
+        const stCls = b.status === 'done' ? 'pill ok' : (b.status === 'cancelled' ? 'pill bad' : 'pill');
+        return `
+          <div class="ticket">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="color:var(--gold);">${b.code || '#FH'}</b>
+              <span class="${stCls}">${stLabel}</span>
+            </div>
+            <div style="font-size:15px;font-weight:800;margin-top:8px;">${b.serviceName}</div>
+            <div style="font-size:12.5px;color:var(--emerald);margin-top:3px;">${b.dayLabel} • ${b.timeSlot}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${b.usedReward ? 'حلاقة مجانية' : fmtIqd(b.priceIqd)} • ${b.paymentMethod==='mastercard'?'ماستر كارد':'كاش'}</div>
+            ${b.status === 'confirmed' ? `
+              <div class="btn-row">
+                <button type="button" class="btn btn-wa btn-sm" onclick="openWhatsApp(shopSettings.whatsappNumber, 'مرحباً فلاح الحسن، تأكيد حجزي ${b.code} (${b.dayLabel} - ${b.timeSlot})')">تأكيد واتساب</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="cancelMyBooking('${b.id}')">إلغاء</button>
+              </div>` : ''}
+          </div>`;
+      }).join('') : '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">لا توجد حجوزات بعد — احجز موعدك الأول الآن.</div>';
+    }
+    async function cancelMyBooking(id) {
+      await db.ref('bookings/' + id + '/status').set('cancelled');
+      showToast('تم إلغاء الموعد');
+    }
+
+    // Auth Lifecycle
+    auth.onAuthStateChanged((user) => {
+      currentUser = user;
+      if (!user) {
+        currentUserData = null;
+        showScreen('authGate');
+        return;
+      }
+
+      // Link OneSignal Web Push External User ID!
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try { await OneSignal.login(user.uid); } catch (_) {}
+      });
+
+      db.ref('users/' + user.uid).on('value', (snap) => {
+        const val = snap.val();
+        if (!val) {
+          const initUser = {
+            uid: user.uid, name: user.displayName || '', email: user.email || '',
+            photoUrl: user.photoURL || '', phone: '', authProvider: 'google', isProfileComplete: false,
+            accountPoints: 0, loyaltyPoints: 0, freeCutsAvailable: 0, totalVisits: 0,
+            discountPercent: 0, deferredBalanceIqd: 0, deferredStatus: 'paid',
+            notificationsEnabled: true, createdAt: Date.now()
+          };
+          db.ref('users/' + user.uid).set(initUser);
+          currentUserData = initUser;
+        } else {
+          currentUserData = val;
+          // Auto-pull Google photo if missing
+          if (!val.photoUrl && user.photoURL) {
+            db.ref('users/' + user.uid + '/photoUrl').set(user.photoURL);
+            currentUserData.photoUrl = user.photoURL;
+          }
+        }
+
+        if (!currentUserData.phone || !currentUserData.name) {
+          document.getElementById('cpName').value = currentUserData.name || user.displayName || '';
+          if (currentUserData.photoUrl) document.getElementById('cpAvatar').src = currentUserData.photoUrl;
+          showScreen('completeProfileGate');
+        } else {
+          showScreen('mainAppShell');
+          renderProfile();
+          syncNotifications();
+          renderMyBookings();
+          if (preselectServiceId) switchTab('book');
+        }
+      });
+
+      db.ref('debts/' + user.uid + '/transactions').on('value', (snap) => {
+        const txs = [];
+        snap.forEach(c => { const v = c.val(); if (v) txs.push(v); });
+        txs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        document.getElementById('debtHistoryList').innerHTML = txs.length ? txs.slice(0, 8).map(t =>
+          `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span>${t.description || ''}</span><b style="color:${t.type==='payment'?'var(--emerald)':'var(--danger)'}">${t.type==='payment'?'-':'+'}${fmtIqd(t.amountIqd)}</b></div>`
+        ).join('') : 'لا توجد حركات مسجلة.';
+      });
+    });
+
+    async function finishCompleteProfile() {
+      if (!currentUser) return;
+      const name = document.getElementById('cpName').value.trim();
+      const digits = normalizeArabicDigits(document.getElementById('cpPhone').value.trim()).replace(/\D/g, '');
+      const phone = (digits.length === 10 && digits.startsWith('7')) ? '0' + digits : digits;
+      if (name.length < 2) { showToast('يرجى إدخال اسمك الكامل'); return; }
+      if (phone.length < 10) { showToast('يرجى إدخال رقم هاتف عراقي صحيح (07XXXXXXXXX)'); return; }
+      await db.ref('users/' + currentUser.uid).update({ name, phone, isProfileComplete: true });
+      db.ref('phone_index/' + phone).set(currentUser.uid).catch(() => {});
+      showToast('أهلاً بك في حلاقة فلاح الحسن');
+    }
+
+    function renderProfile() {
+      const u = currentUserData; if (!u) return;
+      document.getElementById('homeWelcomeName').textContent = (u.name || 'ضيفنا').split(' ')[0];
+      document.getElementById('profName').textContent = u.name || 'زبون';
+      document.getElementById('profPhone').textContent = u.phone || u.email || '';
+      if (u.photoUrl) document.getElementById('profAvatar').src = u.photoUrl;
+      const pts = u.accountPoints || 0;
+      document.getElementById('profRank').textContent = pts >= 500 ? 'عضو ملكي VIP' : (pts >= 250 ? 'عضو ذهبي' : (pts >= 100 ? 'عضو فضي' : 'عضو كلاسيك'));
+      document.getElementById('stVisits').textContent = u.totalVisits || 0;
+      document.getElementById('stPoints').textContent = pts;
+      document.getElementById('stFree').textContent = u.freeCutsAvailable || 0;
+      if (!document.getElementById('editName').value) document.getElementById('editName').value = u.name || '';
+      if (!document.getElementById('editPhone').value) document.getElementById('editPhone').value = u.phone || '';
+
+      const lp = u.loyaltyPoints || 0;
+      document.getElementById('loyaltyStamps').innerHTML = [1,2,3,4,5].map(i =>
+        `<div class="stamp ${i<=lp?'done':''}">${i<=lp?'✓':i}</div>`
+      ).join('');
+
+      const debt = u.deferredBalanceIqd || 0;
+      const dEl = document.getElementById('debtAmountEl');
+      dEl.textContent = debt > 0 ? fmtIqd(debt) : 'خالص';
+      dEl.style.color = debt > 0 ? 'var(--danger)' : 'var(--emerald)';
+      document.getElementById('freeCutCard').style.display = ((u.freeCutsAvailable || 0) > 0 || lp >= 5) ? 'block' : 'none';
+    }
+
+    async function loginGoogle() {
+      try {
+        await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      } catch (e) {
+        showToast('تأكد من إضافة رابط الموقع في Firebase Authorized Domains');
+      }
+    }
+    async function loginEmail(isSignUp) {
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!email || pass.length < 6) { showToast('أدخل إيميل صحيح وكلمة مرور 6 أحرف على الأقل'); return; }
+      try {
+        if (isSignUp) await auth.createUserWithEmailAndPassword(email, pass);
+        else await auth.signInWithEmailAndPassword(email, pass);
+      } catch (e) { showToast(e.message || 'تعذر تسجيل الدخول'); }
+    }
+    async function saveProfileInfo() {
+      if (!currentUser) return;
+      const name = document.getElementById('editName').value.trim();
+      const phone = normalizeArabicDigits(document.getElementById('editPhone').value.trim()).replace(/\D/g, '');
+      if (!name) { showToast('أدخل الاسم الكامل'); return; }
+      await db.ref('users/' + currentUser.uid).update({ name, phone, isProfileComplete: true });
+      showToast('تم حفظ التعديلات بنجاح');
+    }
+    async function confirmLogout() {
+      closeModal('logoutModal');
+      window.OneSignalDeferred.push(async function(OneSignal) { try { await OneSignal.logout(); } catch (_) {} });
+      await auth.signOut();
+      showToast('تم تسجيل الخروج');
+    }
+
+    renderDays();
+  </script>
+</body>
+</html>

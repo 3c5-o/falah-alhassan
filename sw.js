@@ -1,7 +1,8 @@
-const CACHE_NAME = 'falah-barber-pwa-v1';
+const CACHE_NAME = 'falah-barber-platform-v4';
 const ASSETS = [
   './',
   './index.html',
+  './app.html',
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -25,7 +26,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.includes('OneSignal')) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {

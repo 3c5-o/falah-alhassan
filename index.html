@@ -2,491 +2,410 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#061123" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="فلاح الحسن" />
-  <title>حلاقة فلاح الحسن — الحجز الذكي</title>
+  <meta name="description" content="الموقع الرسمي لصالون حلاقة فلاح الحسن — حمّل تطبيق الأندرويد أو افتح نسخة الويب للآيفون والمتصفح." />
+  <title>حلاقة فلاح الحسن | الموقع الرسمي وتحميل التطبيق</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #061123;
-      --surface: #121C2E;
-      --elevated: #19263D;
-      --border: #253654;
+      --bg-deep: #040B18;
+      --surface: #0F1A2E;
+      --elevated: #16243D;
+      --border: rgba(226, 185, 111, 0.16);
+      --border-strong: rgba(226, 185, 111, 0.45);
       --gold: #E2B96F;
+      --gold-light: #F3D9A4;
       --gold-deep: #B89048;
-      --gold-soft: #2A241A;
+      --gold-soft: rgba(226, 185, 111, 0.11);
       --emerald: #22C58B;
-      --emerald-soft: #102B26;
+      --emerald-soft: rgba(34, 197, 139, 0.12);
       --danger: #EF5350;
-      --danger-soft: #2E1721;
+      --danger-soft: rgba(239, 83, 80, 0.14);
       --wa: #25D366;
       --text: #F8FAFC;
       --muted: #94A3B8;
       --on-accent: #061123;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding-bottom: 86px;
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    svg { flex-shrink: 0; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    .navbar { position: sticky; top: 0; z-index: 50; background: rgba(6, 17, 35, 0.88); backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }
+    .nav-inner { height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; border: 1.2px solid var(--gold); box-shadow: 0 4px 18px rgba(226,185,111,0.18); }
+    .brand-name { font-size: 18px; font-weight: 900; color: var(--gold); line-height: 1.15; }
+    .brand-tag { font-size: 11px; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { font-size: 13px; font-weight: 700; color: var(--muted); transition: color 0.18s; }
+    .nav-links a:hover { color: var(--gold); }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; background: var(--emerald-soft); border: 1px solid rgba(34,197,139,0.45);
+      color: var(--emerald); white-space: nowrap;
     }
-    .app-shell {
-      width: 100%;
-      max-width: 520px;
-      min-height: 100vh;
-      padding: 14px 16px 24px;
-      position: relative;
-    }
-    .header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .header-logo { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; border: 1.2px solid var(--gold); }
-    .header-info { flex: 1; }
-    .header-title { font-size: 18px; font-weight: 800; color: var(--gold); line-height: 1.2; }
-    .header-sub { font-size: 11px; color: var(--muted); }
-    .status-pill {
-      padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 700;
-      border: 1px solid var(--emerald); background: var(--emerald-soft); color: var(--emerald); white-space: nowrap;
-    }
-    .status-pill.full { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
-    .status-pill.closed { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-    .notif-btn {
-      position: relative; width: 42px; height: 42px; border-radius: 13px; background: var(--elevated);
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-      cursor: pointer; color: var(--gold); font-size: 18px;
-    }
-    .notif-badge {
-      position: absolute; top: -4px; left: -4px; min-width: 19px; height: 19px; border-radius: 99px;
-      background: var(--danger); color: #fff; font-size: 10px; font-weight: 800;
-      display: none; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid var(--bg);
-    }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px; }
-    .card.gold-border { border-color: var(--gold); }
-    .hero-card {
-      position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--gold);
-      margin-bottom: 14px; min-height: 196px; background: #0d182b;
-    }
-    .hero-img { width: 100%; height: 206px; object-fit: cover; opacity: 0.45; display: block; }
-    .hero-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(6,17,35,0.2) 0%, rgba(6,17,35,0.92) 88%);
-      padding: 16px; display: flex; flex-direction: column; justify-content: flex-end;
-    }
-    .hero-badge {
-      display: inline-block; align-self: flex-start; background: rgba(226,185,111,0.18);
-      border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 700;
-      padding: 3px 10px; border-radius: 99px; margin-bottom: 6px;
-    }
-    .hero-title { font-size: 20px; font-weight: 800; color: #fff; }
-    .hero-hours { font-size: 12px; color: var(--emerald); margin-top: 3px; font-weight: 600; }
-    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .status-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .status-badge.full { background: var(--gold-soft); border-color: var(--border-strong); color: var(--gold); }
+    .status-badge.closed { background: var(--danger-soft); border-color: rgba(239,83,80,0.5); color: var(--danger); }
+
+    /* Buttons */
     .btn {
-      flex: 1; height: 44px; border-radius: 13px; border: none; font-family: inherit;
-      font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex;
-      align-items: center; justify-content: center; gap: 6px; text-decoration: none;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      height: 50px; padding: 0 24px; border-radius: 14px; border: none; font-family: inherit;
+      font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 9px; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; white-space: nowrap;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-gold { background: linear-gradient(90deg, var(--gold), var(--gold-deep)); color: var(--on-accent); }
-    .btn-emerald { background: var(--emerald); color: var(--on-accent); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-deep)); color: var(--on-accent); box-shadow: 0 10px 28px rgba(226,185,111,0.24); }
+    .btn-gold:hover { box-shadow: 0 14px 34px rgba(226,185,111,0.34); }
+    .btn-emerald { background: var(--emerald); color: var(--on-accent); box-shadow: 0 10px 26px rgba(34,197,139,0.2); }
+    .btn-outline { background: rgba(22,36,61,0.72); border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
     .btn-wa { background: var(--wa); color: var(--on-accent); }
-    .btn-outline { background: var(--elevated); border: 1px solid var(--border); color: var(--text); }
-    .btn-gold-soft { background: var(--gold-soft); border: 1px solid var(--gold); color: var(--gold); }
-    .btn-danger-soft { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); }
-    .btn-full { width: 100%; }
-    .section-title { font-size: 15px; font-weight: 800; color: var(--gold); margin: 14px 0 10px; display: flex; align-items: center; justify-content: space-between; }
-    .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-    .chips-scroll::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 7px 16px; border-radius: 99px; font-size: 12px; font-weight: 700;
-      background: var(--elevated); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: pointer;
+    .btn-sm { height: 38px; padding: 0 15px; font-size: 12px; border-radius: 11px; }
+
+    .closed-alert { display: none; background: var(--danger-soft); border-bottom: 1px solid rgba(239,83,80,0.4); color: #FCA5A5; text-align: center; padding: 11px 16px; font-size: 13px; font-weight: 700; }
+
+    /* Hero */
+    .hero {
+      position: relative; padding: 64px 0 76px;
+      background:
+        radial-gradient(circle at 82% 16%, rgba(226,185,111,0.14), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(34,197,139,0.09), transparent 42%),
+        var(--bg);
     }
-    .chip.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
-    .service-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 13px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px;
+      background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold);
+      font-size: 12px; font-weight: 800; margin-bottom: 18px;
     }
-    .service-name { font-size: 14px; font-weight: 700; color: var(--text); }
-    .service-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .service-price { font-size: 13px; font-weight: 800; color: var(--gold); }
-    .service-book-btn {
-      padding: 8px 14px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold);
-      color: var(--gold); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    .hero h1 { font-size: clamp(30px, 4.6vw, 48px); font-weight: 900; line-height: 1.24; color: #fff; margin-bottom: 16px; }
+    .hero h1 span { color: var(--gold); }
+    .hero-desc { font-size: 15px; color: var(--muted); max-width: 540px; margin-bottom: 20px; }
+    .hero-hours-bar {
+      display: inline-flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 700; color: var(--emerald); margin-bottom: 26px;
     }
-    .closed-banner {
-      background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger);
-      border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; display: none;
+    .hero-cta-group { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Phone Showcase */
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone-frame {
+      width: 100%; max-width: 336px; border-radius: 34px;
+      background: linear-gradient(180deg, #16243D, #091326); border: 2px solid var(--border-strong);
+      padding: 14px; box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 42px rgba(226,185,111,0.12);
     }
-    .offer-card {
-      background: linear-gradient(135deg, #2A241A, #19263D); border: 1.2px solid var(--gold);
-      border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none;
+    .phone-screen { border-radius: 24px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); }
+    .phone-hero-img { width: 100%; height: 184px; object-fit: cover; display: block; opacity: 0.78; }
+    .phone-body { padding: 16px; }
+    .phone-app-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .phone-app-row img { width: 42px; height: 42px; border-radius: 11px; border: 1px solid var(--gold); }
+    .phone-mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px 6px; text-align: center; }
+    .mini-stat b { display: block; font-size: 13px; color: var(--gold); }
+    .mini-stat span { font-size: 10px; color: var(--muted); }
+
+    /* Sections */
+    .section { padding: 66px 0; border-top: 1px solid rgba(255,255,255,0.04); }
+    .section-alt { background: var(--bg-deep); }
+    .sec-head { text-align: center; max-width: 640px; margin: 0 auto 38px; }
+    .sec-head h2 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 900; color: #fff; margin-bottom: 8px; }
+    .sec-head h2 span { color: var(--gold); }
+    .sec-head p { font-size: 14px; color: var(--muted); }
+
+    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .feat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px 18px; transition: border-color 0.2s, transform 0.2s; }
+    .feat-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .feat-icon {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--border-strong);
+      color: var(--gold); display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
     }
-    .input, select.input {
-      width: 100%; height: 46px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 13px; padding: 0 14px; color: var(--text); font-family: inherit; font-size: 13px; margin-top: 6px;
+    .feat-card h3 { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .feat-card p { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+    .offer-banner {
+      display: none; margin-bottom: 30px;
+      background: linear-gradient(135deg, rgba(226,185,111,0.16), rgba(15,26,46,0.96));
+      border: 1.5px solid var(--gold); border-radius: 22px; padding: 22px 24px;
+      align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     }
-    .label { font-size: 12px; font-weight: 700; color: var(--gold); display: block; margin-top: 12px; }
-    .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-    .day-card { background: var(--elevated); border: 1.2px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; }
-    .day-card.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
-    .day-card .d-name { font-size: 14px; font-weight: 800; }
-    .day-card .d-date { font-size: 11px; opacity: 0.85; margin-top: 2px; }
-    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .slot-btn {
-      padding: 10px 4px; border-radius: 11px; background: var(--elevated); border: 1px solid var(--border);
-      color: var(--text); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+    .chips-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
+    .chip { padding: 8px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+    .chip.active, .chip:hover { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
+    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .srv-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .srv-name { font-size: 15px; font-weight: 800; color: #fff; }
+    .srv-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .srv-price { font-size: 15px; font-weight: 900; color: var(--gold); margin-top: 4px; }
+
+    .download-box {
+      background: linear-gradient(135deg, #132138, #0A1426); border: 1.5px solid var(--border-strong);
+      border-radius: 26px; padding: 38px 30px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: center;
     }
-    .slot-btn.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
-    .slot-btn.taken { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); cursor: not-allowed; opacity: 0.7; }
-    .pay-tabs { display: flex; gap: 8px; margin-top: 8px; }
-    .pay-tab {
-      flex: 1; height: 40px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--elevated); color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    .dl-list { list-style: none; margin: 14px 0 22px; display: grid; gap: 9px; }
+    .dl-list li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--text); }
+
+    .footer { background: var(--bg-deep); border-top: 1px solid var(--border); padding: 48px 0 32px; }
+    .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; margin-bottom: 28px; }
+    .footer h4 { font-size: 15px; font-weight: 800; color: var(--gold); margin-bottom: 12px; }
+    .footer p { font-size: 13px; color: var(--muted); }
+    .social-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .social-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; transition: border-color 0.18s; }
+    .social-link:hover { border-color: var(--gold); color: var(--gold); }
+    .copyright { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hero-grid, .download-box, .footer-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .services-grid { grid-template-columns: 1fr; }
+      .hero { padding: 36px 0 48px; }
     }
-    .pay-tab.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
-    .social-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .social-pill {
-      padding: 8px 14px; border-radius: 12px; background: var(--elevated); border: 1px solid var(--border);
-      color: var(--text); font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    @media (max-width: 520px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-cta-group .btn { width: 100%; }
     }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
-      height: 68px; background: rgba(18, 28, 46, 0.97); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
-    }
-    .nav-item {
-      background: none; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
-    }
-    .nav-item.active { color: var(--gold); }
-    .nav-item span.ico { font-size: 19px; }
-    .tab-view { display: none; }
-    .tab-view.active { display: block; }
-    .stamps-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
-    .stamp {
-      flex: 1; aspect-ratio: 1; max-width: 52px; border-radius: 50%; border: 1.5px dashed var(--border);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: var(--muted);
-    }
-    .stamp.done { background: var(--gold); border-style: solid; border-color: var(--gold); color: var(--on-accent); }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .stat-box { background: var(--elevated); border-radius: 13px; padding: 10px; text-align: center; }
-    .stat-val { font-size: 18px; font-weight: 800; color: var(--gold); }
-    .stat-lbl { font-size: 11px; color: var(--muted); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 8, 20, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto;
-      background: var(--surface); border: 1.2px solid var(--gold); border-radius: 20px; padding: 20px;
-    }
-    .toast {
-      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); background: var(--elevated);
-      border: 1px solid var(--gold); color: var(--text); padding: 10px 18px; border-radius: 12px;
-      font-size: 13px; font-weight: 700; z-index: 120; display: none; max-width: 90%; text-align: center;
-    }
-    .avatar-circle { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: var(--elevated); }
-    .addon-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; }
-    .addon-row input { width: 18px; height: 18px; accent-color: var(--gold); }
-    .ticket { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="header">
-      <img src="./assets/icon-192.png" alt="FH" class="header-logo" />
-      <div class="header-info">
-        <div class="header-title">حلاقة فلاح الحسن</div>
-        <div class="header-sub">صالون الحلاقة الملكي</div>
+  <div id="closedBanner" class="closed-alert"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="./assets/icon-192.png" alt="شعار حلاقة فلاح الحسن" />
+        <div>
+          <div class="brand-name">حلاقة فلاح الحسن</div>
+          <div class="brand-tag">صالون الحلاقة الملكي</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features">مميزات التطبيق</a>
+        <a href="#services">الخدمات والأسعار</a>
+        <a href="#download">التحميل والتثبيت</a>
+        <a href="#contact">الموقع والتواصل</a>
+      </nav>
+
+      <div id="shopStatusPill" class="status-badge">
+        <span class="dot"></span>
+        <span id="shopStatusText">مفتوح الآن</span>
       </div>
-      <div id="shopStatusPill" class="status-pill">مفتوح الآن</div>
-      <button class="notif-btn" id="btnOpenNotifs" title="الإشعارات">
-        🔔
-        <span class="notif-badge" id="notifBadge">0</span>
-      </button>
     </div>
+  </header>
 
-    <div id="closedBanner" class="closed-banner"></div>
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          <span>البوابة الرسمية لصالون حلاقة فلاح الحسن</span>
+        </div>
+        <h1>احجز موعد حلاقتك <span>بكل فخامة</span> وبدون انتظار</h1>
+        <p class="hero-desc" id="heroAboutText">
+          حمّل تطبيق الأندرويد الرسمي أو افتح نسخة الويب المباشرة لهواتف الآيفون والمتصفح — استمتع بحجز فوري ضمن ساعات الدوام، بطاقة ولاء ملكية، وإشعارات لحظية.
+        </p>
 
-    <!-- TAB 1: HOME -->
-    <section id="tab-home" class="tab-view active">
-      <div class="hero-card">
-        <img src="./assets/studio.jpg" alt="حلاقة فلاح الحسن" class="hero-img" />
-        <div class="hero-overlay">
-          <span class="hero-badge">✦ حجز إلكتروني مباشر</span>
-          <div class="hero-title">أناقتك تبدأ من هنا</div>
-          <div class="hero-hours" id="heroWorkHours">جاري تحميل أوقات الدوام...</div>
-          <div class="btn-row">
-            <button class="btn btn-gold" onclick="switchTab('book')">احجز موعدك الآن</button>
-            <button class="btn btn-wa" id="btnHomeWa">واتساب</button>
-          </div>
+        <div class="hero-hours-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="heroWorkHours">جاري تحميل أوقات الدوام...</span>
+        </div>
+
+        <div class="hero-cta-group">
+          <a id="heroApkBtn" href="#download" class="btn btn-gold">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="heroApkLabel">تحميل نسخة الأندرويد (APK)</span>
+          </a>
+          <a href="./app.html" class="btn btn-emerald">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>فتح نسخة الويب (للآيفون والمتصفح)</span>
+          </a>
+          <a id="btnHeroWa" href="#" target="_blank" class="btn btn-outline" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color:var(--wa);"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.87 11.87 0 0 0 5.78 1.48h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.43zm-8.46 18.34h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.63-.24-.37a9.86 9.86 0 0 1-1.52-5.29c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.47-4.44 9.9-9.9 9.9z"/></svg>
+            <span>واتساب الصالون</span>
+          </a>
         </div>
       </div>
 
-      <div class="card gold-border" id="installCard">
-        <div style="font-size:14px;font-weight:800;color:var(--gold);">تثبيت التطبيق على هاتفك</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px;">أضفه للشاشة الرئيسية لتجربة تطبيق كاملة أو حمّل نسخة الأندرويد المباشرة</div>
-        <div class="btn-row">
-          <button class="btn btn-emerald" id="btnInstallPwa">📲 تثبيت على الشاشة</button>
-          <a class="btn btn-gold-soft" id="btnDownloadApk" href="#" target="_blank" style="display:none;">⬇ تحميل APK</a>
-        </div>
-      </div>
-
-      <div id="offerCard" class="offer-card">
-        <div style="font-size:11px;font-weight:800;color:var(--gold);">✦ عرض خاص</div>
-        <div id="offerTitle" style="font-size:16px;font-weight:800;margin-top:3px;"></div>
-        <div id="offerSubtitle" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
-        <button class="btn btn-gold" style="margin-top:10px;height:38px;" onclick="switchTab('book')">احجز العرض الآن</button>
-      </div>
-
-      <div class="section-title">
-        <span>قائمة الخدمات والأسعار</span>
-        <span id="servicesCount" style="font-size:11px;color:var(--muted);"></span>
-      </div>
-      <div id="catChips" class="chips-scroll"></div>
-      <div id="servicesList" style="margin-top:8px;">
-        <div class="card" style="text-align:center;color:var(--muted);font-size:13px;">جاري تحميل الخدمات المباشرة...</div>
-      </div>
-
-      <div class="card" id="locationSocialCard" style="display:none;">
-        <div style="font-size:14px;font-weight:800;color:var(--gold);">موقع الصالون والتواصل</div>
-        <div id="aboutTextEl" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;display:none;"></div>
-        <div id="addressTextEl" style="font-size:13px;color:var(--text);margin-top:8px;font-weight:700;display:none;"></div>
-        <div class="social-grid" id="socialLinksBox"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: BOOKING -->
-    <section id="tab-book" class="tab-view">
-      <div class="card">
-        <div style="font-size:17px;font-weight:800;color:var(--gold);">حجز موعد جديد</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">اختر الخدمة واليوم والوقت المتاح ضمن ساعات الدوام الحقيقية</div>
-
-        <label class="label">1. اختر الخدمة</label>
-        <select id="selService" class="input"></select>
-
-        <div id="addonsSection" style="display:none;margin-top:12px;">
-          <label class="label" style="margin-top:0;">2. الإضافات السريعة</label>
-          <div id="addonsBox" style="margin-top:4px;"></div>
-        </div>
-
-        <label class="label">3. اختر اليوم</label>
-        <div id="daysGrid" class="days-grid"></div>
-
-        <label class="label">4. الأوقات المتاحة</label>
-        <div id="workHoursHint" style="font-size:11px;color:var(--emerald);margin-top:3px;"></div>
-        <div id="slotsGrid" class="slots-grid"></div>
-
-        <label class="label">5. طريقة الدفع</label>
-        <div class="pay-tabs">
-          <button type="button" class="pay-tab active" id="payCashBtn" onclick="setPayMethod('cash')">كاش عند الحضور</button>
-          <button type="button" class="pay-tab" id="payMasterBtn" onclick="setPayMethod('mastercard')">تحويل ماستر كارد</button>
-        </div>
-        <div id="masterBox" class="card gold-border" style="display:none;margin-top:10px;margin-bottom:0;">
-          <div style="font-size:12px;color:var(--muted);">رقم بطاقة الماستر كارد:</div>
-          <div id="masterNumEl" style="font-size:16px;font-weight:800;color:var(--gold);direction:ltr;text-align:right;margin-top:4px;"></div>
-          <div id="masterOwnerEl" style="font-size:12px;color:var(--text);margin-top:2px;"></div>
-          <button type="button" class="btn btn-gold-soft" style="margin-top:10px;height:36px;" onclick="copyMaster()">نسخ رقم البطاقة</button>
-        </div>
-
-        <div id="freeCutCard" class="card gold-border" style="display:none;margin-top:12px;margin-bottom:0;background:var(--gold-soft);">
-          <div style="font-size:13px;font-weight:800;color:var(--gold);">🎁 مكافأة الولاء — حلاقة مجانية متاحة!</div>
-          <label class="addon-row" style="margin-top:4px;">
-            <input type="checkbox" id="cbFreeCut" onchange="updateBookingSummary()" />
-            <span>تفعيل الحلاقة المجانية لهذا الموعد (0 د.ع للخدمة الأساسية)</span>
-          </label>
-        </div>
-
-        <label class="label">ملاحظة للحلاق (اختياري)</label>
-        <input id="inpNote" class="input" placeholder="مثال: تدريج أوروبي + تحديد لحية" />
-
-        <div id="bookingSummary" class="card" style="background:var(--elevated);margin-top:14px;font-size:12px;line-height:1.7;"></div>
-
-        <button type="button" id="btnConfirmBooking" class="btn btn-gold btn-full" onclick="submitBooking()">تأكيد الحجز الآن</button>
-      </div>
-    </section>
-
-    <!-- TAB 3: MY BOOKINGS -->
-    <section id="tab-bookings" class="tab-view">
-      <div class="section-title" style="margin-top:0;"><span>مواعيدي وتذاكر الحجز</span></div>
-      <div id="myBookingsList"></div>
-    </section>
-
-    <!-- TAB 4: PROFILE & DEBTS -->
-    <section id="tab-profile" class="tab-view">
-      <div id="authSection" class="card gold-border">
-        <div style="text-align:center;">
-          <img src="./assets/icon-192.png" alt="FH" style="width:76px;height:76px;border-radius:20px;border:1.5px solid var(--gold);" />
-          <div style="font-size:18px;font-weight:800;color:var(--gold);margin-top:8px;">تسجيل الدخول لحسابك</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;">سجّل دخولك لحجز المواعيد، جمع نقاط الولاء، ومتابعة حسابك</div>
-        </div>
-        <button class="btn btn-full" style="background:#fff;color:#111;margin-top:14px;" onclick="loginGoogle()">الدخول السريع بحساب Google</button>
-        <div style="text-align:center;color:var(--muted);font-size:12px;margin:12px 0;">— أو بالبريد الإلكتروني —</div>
-        <input id="authEmail" class="input" type="email" placeholder="البريد الإلكتروني" style="direction:ltr;" />
-        <input id="authPass" class="input" type="password" placeholder="كلمة المرور" style="direction:ltr;" />
-        <div class="btn-row">
-          <button class="btn btn-gold" onclick="loginEmail(false)">تسجيل دخول</button>
-          <button class="btn btn-outline" onclick="loginEmail(true)">حساب جديد</button>
-        </div>
-      </div>
-
-      <div id="profileSection" style="display:none;">
-        <div class="card gold-border">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <img id="profAvatar" src="./assets/icon-192.png" class="avatar-circle" alt="avatar" />
-            <div style="flex:1;">
-              <div id="profName" style="font-size:17px;font-weight:800;"></div>
-              <div id="profPhone" style="font-size:12px;color:var(--muted);"></div>
-              <span id="profRank" class="status-pill full" style="display:inline-block;margin-top:5px;">عضو كلاسيك</span>
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <img src="./assets/studio.jpg" alt="استوديو حلاقة فلاح الحسن" class="phone-hero-img" />
+            <div class="phone-body">
+              <div class="phone-app-row">
+                <img src="./assets/icon-192.png" alt="FH" />
+                <div>
+                  <div style="font-size:15px;font-weight:800;color:var(--gold);">تطبيق فلاح الحسن</div>
+                  <div style="font-size:11px;color:var(--muted);">حجز فوري • ولاء VIP • إشعارات مباشرة</div>
+                </div>
+              </div>
+              <div class="phone-mini-stats">
+                <div class="mini-stat"><b id="mockSrvCount">--</b><span>خدمة متاحة</span></div>
+                <div class="mini-stat"><b>5 + 1</b><span>حلاقة مجانية</span></div>
+                <div class="mini-stat"><b>مباشر</b><span>حجز لحظي</span></div>
+              </div>
+              <a href="./app.html" class="btn btn-gold btn-sm" style="width:100%;margin-top:14px;">
+                <span>دخول التطبيق الآن</span>
+              </a>
             </div>
           </div>
-          <div class="stats-row">
-            <div class="stat-box"><div class="stat-val" id="stVisits">0</div><div class="stat-lbl">الزيارات</div></div>
-            <div class="stat-box"><div class="stat-val" id="stPoints">0</div><div class="stat-lbl">النقاط</div></div>
-            <div class="stat-box"><div class="stat-val" id="stFree">0</div><div class="stat-lbl">مجانية</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section section-alt">
+    <div class="container">
+      <div class="sec-head">
+        <h2>مميزات <span>التطبيق الرسمي</span></h2>
+        <p>تجربة رقمية متكاملة على أندرويد ونسخة ويب قابلة للتثبيت على الآيفون بنفس الشكل والأداء</p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>مواعيد حقيقية بالأنصاص</h3>
+          <p>تظهر لك الأوقات المتاحة فعلياً ضمن الفترتين الصباحية والعصرية بدون أي تداخل أو انتظار.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          </div>
+          <h3>بطاقة الولاء الملكية</h3>
+          <p>كل 5 زيارات تمنحك حلاقة مجانية تلقائياً مع ترقية مستواك من كلاسيك حتى ملكي VIP.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <h3>إشعارات فورية على كل الأجهزة</h3>
+          <p>استلم إشعارات تأكيد الموعد والعروض الخاصة على تطبيق الأندرويد ونسخة الويب المثبتة.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <h3>الدفع والولاء والحساب الآجل</h3>
+          <p>ادفع كاش أو بتحويل الماستر كارد، وتابع كشف حسابك الآجل وحجوزاتك من نفس الحساب.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="section">
+    <div class="container">
+      <div id="offerCard" class="offer-banner">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:4px;">عرض خاص متاح الآن</div>
+          <div id="offerTitle" style="font-size:20px;font-weight:900;color:#fff;"></div>
+          <div id="offerSubtitle" style="font-size:13px;color:var(--muted);margin-top:2px;"></div>
+        </div>
+        <a href="./app.html" class="btn btn-gold btn-sm">احجز العرض الآن</a>
+      </div>
+
+      <div class="sec-head">
+        <h2>قائمة <span>الخدمات والأسعار</span></h2>
+        <p>جميع الخدمات والأسعار محدّثة بشكل لحظي ومباشر من إدارة الصالون</p>
+      </div>
+      <div id="catChips" class="chips-bar"></div>
+      <div id="servicesList" class="services-grid">
+        <div class="srv-card" style="grid-column:1/-1;justify-content:center;color:var(--muted);">جاري تحميل قائمة الخدمات...</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section section-alt">
+    <div class="container">
+      <div class="download-box">
+        <div>
+          <div class="eyebrow" style="margin-bottom:12px;">متوفر لكل الهواتف</div>
+          <h2 style="font-size:clamp(22px,3vw,32px);font-weight:900;color:#fff;">اختر نسختك المفضلة وابدأ الآن</h2>
+          <p style="font-size:14px;color:var(--muted);margin-top:6px;">تطبيق أندرويد أصلي (APK) أو نسخة ويب مطابقة تماماً وقابلة للتثبيت على الشاشة الرئيسية للآيفون والأندرويد.</p>
+          <ul class="dl-list">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>حساب واحد متزامن بين تطبيق الأندرويد ونسخة الويب</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>دعم التثبيت على الشاشة الرئيسية وإشعارات الويب الفورية</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>دخول سريع بحساب Google مع حفظ بياناتك بأمان</span></li>
+          </ul>
+          <div class="hero-cta-group">
+            <a id="mainApkDownloadBtn" href="#" target="_blank" class="btn btn-gold" style="display:none;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="mainApkLabel">تحميل APK المباشر</span>
+            </a>
+            <a href="./app.html" class="btn btn-emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span>الدخول لنسخة الويب والتثبيت</span>
+            </a>
+          </div>
+          <div id="apkPendingHint" style="font-size:12px;color:var(--muted);margin-top:10px;">
+            سيظهر زر تحميل الـ APK المباشر هنا تلقائياً فور إضافة الرابط من لوحة إدارة الصالون.
           </div>
         </div>
-
-        <div class="card">
-          <div style="font-size:14px;font-weight:800;color:var(--gold);">بيانات التواصل</div>
-          <input id="editName" class="input" placeholder="الاسم الكامل" />
-          <input id="editPhone" class="input" placeholder="رقم الهاتف العراقي (07XXXXXXXXX)" style="direction:ltr;" />
-          <button class="btn btn-emerald btn-full" style="margin-top:10px;height:40px;" onclick="saveProfileInfo()">حفظ التعديلات</button>
+        <div style="text-align:center;">
+          <img src="./assets/icon-512.png" alt="أيقونة تطبيق حلاقة فلاح الحسن" style="width:170px;height:170px;border-radius:36px;border:2px solid var(--gold);box-shadow:0 20px 50px rgba(226,185,111,0.22);" />
+          <div id="dlVersionTag" style="margin-top:12px;font-size:13px;font-weight:800;color:var(--gold);">الإصدار الرسمي v6.1</div>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="card">
-          <div style="font-size:14px;font-weight:800;color:var(--gold);">بطاقة الولاء (5 حلاقات + 1 مجانية)</div>
-          <div id="loyaltyStamps" class="stamps-row"></div>
-        </div>
-
-        <div class="card" id="debtCard">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="font-size:14px;font-weight:800;color:var(--text);">الحساب الآجل (الديون)</div>
-            <div id="debtAmountEl" style="font-size:16px;font-weight:800;color:var(--emerald);">0 د.ع</div>
+  <footer id="contact" class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:12px;">
+            <img src="./assets/icon-192.png" alt="FH" />
+            <div>
+              <div class="brand-name">حلاقة فلاح الحسن</div>
+              <div class="brand-tag">العناية الرجالية الفاخرة</div>
+            </div>
           </div>
-          <div id="debtHistoryList" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+          <p id="footerAbout">صالون حلاقة فلاح الحسن — دقة في المواعيد، اهتمام بالتفاصيل، وتجربة حجز رقمية متكاملة.</p>
         </div>
 
-        <button class="btn btn-danger-soft btn-full" onclick="openLogoutModal()">تسجيل الخروج من الحساب</button>
-      </div>
-    </section>
-  </div>
+        <div>
+          <h4>الموقع وأوقات الدوام</h4>
+          <p id="footerAddress" style="color:var(--text);font-weight:700;margin-bottom:6px;display:none;"></p>
+          <p id="footerHours"></p>
+          <div id="footerMapBox" style="margin-top:12px;"></div>
+        </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
-    <button class="nav-item" id="nav-book" onclick="switchTab('book')"><span class="ico">✂️</span><span>احجز</span></button>
-    <button class="nav-item" id="nav-bookings" onclick="switchTab('bookings')"><span class="ico">🎫</span><span>حجوزاتي</span></button>
-    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>حسابي</span></button>
-  </nav>
-
-  <div id="notifsModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div style="font-size:16px;font-weight:800;color:var(--gold);">الإشعارات</div>
-        <button class="btn btn-outline" style="flex:0;padding:0 14px;height:34px;" onclick="closeModal('notifsModal')">إغلاق</button>
+        <div>
+          <h4>التواصل وحسابات الصالون</h4>
+          <div id="socialLinksBox" class="social-row"></div>
+        </div>
       </div>
-      <div id="notifsList"></div>
+      <div class="copyright">جميع الحقوق محفوظة &copy; <span id="yrNow"></span> صالون حلاقة فلاح الحسن</div>
     </div>
-  </div>
-
-  <div id="iosModal" class="modal-backdrop">
-    <div class="modal-box" style="text-align:center;">
-      <img src="./assets/icon-192.png" alt="FH" style="width:64px;height:64px;border-radius:16px;border:1.5px solid var(--gold);" />
-      <div style="font-size:17px;font-weight:800;color:var(--gold);margin-top:10px;">تثبيت التطبيق على الشاشة الرئيسية</div>
-      <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.8;text-align:right;">
-        • <b>للآيفون (Safari):</b> اضغط زر المشاركة (⬆️) بالأسفل ثم اختر <b>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</b>.<br/>
-        • <b>للأندرويد (Chrome):</b> اضغط الثلاث نقاط (⋮) بالأعلى ثم اختر <b>تثبيت التطبيق / الإضافة إلى الشاشة الرئيسية</b>.
-      </div>
-      <button class="btn btn-gold btn-full" style="margin-top:14px;" onclick="closeModal('iosModal')">فهمت</button>
-    </div>
-  </div>
-
-  <div id="logoutModal" class="modal-backdrop">
-    <div class="modal-box" style="text-align:center;">
-      <div style="width:52px;height:52px;border-radius:50%;background:var(--danger);color:#fff;font-size:24px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">!</div>
-      <div style="font-size:17px;font-weight:800;margin-top:12px;">تسجيل الخروج من الحساب</div>
-      <div style="font-size:13px;color:var(--muted);margin-top:6px;">بياناتك ونقاط الولاء وحجوزاتك محفوظة بأمان ويمكنك العودة بأي وقت.</div>
-      <div class="btn-row" style="margin-top:16px;">
-        <button class="btn btn-outline" onclick="closeModal('logoutModal')">تراجع</button>
-        <button class="btn" style="background:var(--danger);color:#fff;" onclick="confirmLogout()">نعم، خروج</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
+  </footer>
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script>
-    const firebaseConfig = {
+    document.getElementById('yrNow').textContent = new Date().getFullYear();
+    firebase.initializeApp({
       apiKey: "AIzaSyBBxi7QaM883aP3buWFiKHKKxs4JiO9pxE",
-      authDomain: "fhhh-b569e.firebaseapp.com",
       databaseURL: "https://fhhh-b569e-default-rtdb.firebaseio.com",
-      projectId: "fhhh-b569e",
-      storageBucket: "fhhh-b569e.firebasestorage.app",
-      messagingSenderId: "727520197043",
-      appId: "1:727520197043:android:6db2bb3dcbd0f8e1d833c6"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
+      projectId: "fhhh-b569e"
+    });
     const db = firebase.database();
 
-    let deferredInstallPrompt = null;
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        openModal('iosModal');
-      }
-    });
-
-    let shopSettings = { status: 'open', slotIntervalMin: 30, morningEnabled: true, eveningEnabled: true };
     let services = [];
-    let addons = [];
-    let allBookings = [];
-    let currentUser = null;
-    let currentUserData = null;
     let selectedCategory = 'الكل';
-    let selectedDay = 'اليوم';
-    let selectedSlot = null;
-    let paymentMethod = 'cash';
-    let mergedNotifications = [];
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.style.display = 'none', 3200);
-    }
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function fmtIqd(n) { return Number(n || 0).toLocaleString('en-US') + ' د.ع'; }
-
-    function normalizeArabicDigits(s) {
-      return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    }
+    function normalizeArabicDigits(s) { return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
     function normalizeWhatsApp(raw) {
       const d = normalizeArabicDigits(raw).replace(/\D/g, '');
       if (d.startsWith('00964') && d.length >= 15) return d.slice(2);
@@ -495,504 +414,112 @@
       if (d.length === 10 && d.startsWith('7')) return '964' + d;
       return d;
     }
-    function openWhatsApp(rawPhone, msg) {
-      const intl = normalizeWhatsApp(rawPhone);
-      if (intl.length < 10) { showToast('لم يتم إضافة رقم واتساب الصالون من الإدارة بعد'); return; }
-      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      document.getElementById('nav-' + tab).classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (tab === 'book') { renderDays(); renderSlots(); updateBookingSummary(); }
-      if (tab === 'bookings') renderMyBookings();
-    }
-
-    function parseTimeToMin(part) {
-      const clean = normalizeArabicDigits(String(part || '').trim()).replace(/\s+/g, '');
-      const m = clean.match(/(\d{1,2}):(\d{2})/);
-      if (!m) return null;
-      let h = parseInt(m[1], 10);
-      const min = parseInt(m[2], 10);
-      const isNight = part.includes('ليلاً');
-      const isPm = /مساء|عصر|ظهر|م|PM/i.test(part);
-      const isAm = /صباح|ص|AM/i.test(part) || isNight;
-      if (isNight && h === 12) h = 0;
-      else if (isPm && !isNight && h < 12) h += 12;
-      else if (isAm && h === 12) h = 0;
-      return h * 60 + min;
-    }
-    function fmtMinArabic(total) {
-      const w = ((total % 1440) + 1440) % 1440;
-      const h24 = Math.floor(w / 60), m = w % 60;
-      const h12 = h24 === 0 ? 12 : (h24 > 12 ? h24 - 12 : h24);
-      let p = 'ليلاً';
-      if (h24 >= 5 && h24 <= 11) p = 'صباحاً';
-      else if (h24 >= 12 && h24 <= 14) p = 'ظهراً';
-      else if (h24 >= 15 && h24 <= 17) p = 'عصراً';
-      else if (h24 >= 18 && h24 <= 23) p = 'مساءً';
-      return `${h12}:${String(m).padStart(2, '0')} ${p}`;
-    }
-    function getDynamicSlots(dayLabel) {
-      const step = shopSettings.slotIntervalMin === 60 ? 60 : 30;
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes() + 15;
-      const isToday = dayLabel === 'اليوم';
-      const out = [];
-      const addRange = (s, e) => {
-        const realEnd = e <= s ? e + 1440 : e;
-        const last = Math.max(s, realEnd - step);
-        for (let cur = s; cur <= last && out.length < 60; cur += step) {
-          if (!isToday || cur >= nowMin) {
-            const lbl = fmtMinArabic(cur);
-            if (!out.includes(lbl)) out.push(lbl);
-          }
-        }
-      };
-      if (shopSettings.morningStart || shopSettings.eveningStart) {
-        if (shopSettings.morningEnabled !== false && shopSettings.morningStart && shopSettings.morningEnd) {
-          const s = parseTimeToMin(shopSettings.morningStart), e = parseTimeToMin(shopSettings.morningEnd);
-          if (s !== null && e !== null) addRange(s, e);
-        }
-        if (shopSettings.eveningEnabled !== false && shopSettings.eveningStart && shopSettings.eveningEnd) {
-          const s = parseTimeToMin(shopSettings.eveningStart), e = parseTimeToMin(shopSettings.eveningEnd);
-          if (s !== null && e !== null) addRange(s, e);
-        }
-        return out;
-      }
-      addRange(10 * 60, 23 * 60);
-      return out;
-    }
 
     db.ref('shop_settings').on('value', (snap) => {
-      shopSettings = Object.assign({ status: 'open', slotIntervalMin: 30, morningEnabled: true, eveningEnabled: true }, snap.val() || {});
-      renderShopSettings();
+      const s = snap.val() || {};
+      const pill = document.getElementById('shopStatusPill');
+      const pillTxt = document.getElementById('shopStatusText');
+      const banner = document.getElementById('closedBanner');
+      pill.className = 'status-badge';
+      if (s.status === 'closed') {
+        pillTxt.textContent = 'مغلق مؤقتاً'; pill.classList.add('closed');
+        banner.style.display = 'block';
+        banner.textContent = s.closeMessage || 'الصالون مغلق مؤقتاً حالياً — نعود لخدمتكم قريباً';
+      } else if (s.status === 'full_today') {
+        pillTxt.textContent = 'مكتمل اليوم'; pill.classList.add('full'); banner.style.display = 'none';
+      } else {
+        pillTxt.textContent = 'مفتوح الآن'; banner.style.display = 'none';
+      }
+
+      const hoursText = s.workHours || 'مفتوح يومياً حسب المواعيد المتاحة';
+      document.getElementById('heroWorkHours').textContent = hoursText;
+      document.getElementById('footerHours').textContent = hoursText;
+
+      if (s.aboutText) {
+        document.getElementById('heroAboutText').textContent = s.aboutText;
+        document.getElementById('footerAbout').textContent = s.aboutText;
+      }
+
+      const ver = s.appVersion || 'v6.1';
+      document.getElementById('dlVersionTag').textContent = `الإصدار الرسمي ${ver}`;
+      const mainApk = document.getElementById('mainApkDownloadBtn');
+      const heroApk = document.getElementById('heroApkBtn');
+      const apkHint = document.getElementById('apkPendingHint');
+      if (s.apkDownloadUrl && s.apkDownloadUrl.startsWith('http')) {
+        mainApk.href = s.apkDownloadUrl; mainApk.style.display = 'inline-flex';
+        document.getElementById('mainApkLabel').textContent = `تحميل نسخة الأندرويد (${ver})`;
+        heroApk.href = s.apkDownloadUrl; heroApk.target = '_blank';
+        document.getElementById('heroApkLabel').textContent = `تحميل الأندرويد (${ver})`;
+        apkHint.style.display = 'none';
+      } else {
+        mainApk.style.display = 'none';
+        heroApk.href = '#download'; heroApk.removeAttribute('target');
+        apkHint.style.display = 'block';
+      }
+
+      const waIntl = normalizeWhatsApp(s.whatsappNumber || '');
+      const heroWa = document.getElementById('btnHeroWa');
+      if (waIntl.length >= 10) {
+        heroWa.href = `https://wa.me/${waIntl}?text=${encodeURIComponent('مرحباً فلاح الحسن، أرغب بالاستفسار عن المواعيد.')}`;
+        heroWa.style.display = 'inline-flex';
+      } else heroWa.style.display = 'none';
+
+      const oc = document.getElementById('offerCard');
+      if (s.offerTitle) {
+        oc.style.display = 'flex';
+        document.getElementById('offerTitle').textContent = s.offerTitle;
+        document.getElementById('offerSubtitle').textContent = s.offerSubtitle || '';
+      } else oc.style.display = 'none';
+
+      const addrEl = document.getElementById('footerAddress');
+      if (s.addressText) { addrEl.textContent = s.addressText; addrEl.style.display = 'block'; }
+      else addrEl.style.display = 'none';
+
+      const mapBox = document.getElementById('footerMapBox');
+      mapBox.innerHTML = (s.mapsUrl && s.mapsUrl.startsWith('http'))
+        ? `<a class="btn btn-outline btn-sm" href="${s.mapsUrl}" target="_blank">فتح الموقع على خرائط Google</a>` : '';
+
+      const links = [];
+      if (waIntl.length >= 10) links.push(`<a class="social-link" href="https://wa.me/${waIntl}" target="_blank">واتساب</a>`);
+      if (s.instagramUrl) links.push(`<a class="social-link" href="${s.instagramUrl}" target="_blank">إنستغرام</a>`);
+      if (s.tiktokUrl) links.push(`<a class="social-link" href="${s.tiktokUrl}" target="_blank">تيك توك</a>`);
+      if (s.facebookUrl) links.push(`<a class="social-link" href="${s.facebookUrl}" target="_blank">فيسبوك</a>`);
+      document.getElementById('socialLinksBox').innerHTML = links.length
+        ? links.join('')
+        : '<p style="font-size:12px;color:var(--muted);">تظهر روابط التواصل فور إضافتها من تطبيق الإدارة</p>';
     });
+
     db.ref('services').on('value', (snap) => {
       services = [];
       snap.forEach((c) => { const v = c.val(); if (v) services.push(Object.assign({ id: c.key }, v)); });
-      renderHomeServices();
-      renderBookingServices();
-    });
-    db.ref('addons').on('value', (snap) => {
-      addons = [];
-      snap.forEach((c) => { const v = c.val(); if (v) addons.push(Object.assign({ id: c.key }, v)); });
-      renderAddons();
-    });
-    db.ref('bookings').on('value', (snap) => {
-      allBookings = [];
-      snap.forEach((c) => { const v = c.val(); if (v) allBookings.push(Object.assign({ id: c.key }, v)); });
-      allBookings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      renderSlots();
-      renderMyBookings();
+      document.getElementById('mockSrvCount').textContent = services.length || '--';
+      renderServices();
     });
 
-    function syncNotifications() {
-      db.ref('notifications').once('value').then((snap) => {
-        const list = [];
-        const cutoff = (currentUserData && currentUserData.createdAt) ? currentUserData.createdAt : 0;
-        snap.forEach((c) => {
-          const v = c.val();
-          if (v && (!cutoff || !v.timestamp || v.timestamp >= cutoff)) list.push(v);
-        });
-        if (currentUser) {
-          db.ref('user_notifications/' + currentUser.uid).once('value').then((uSnap) => {
-            uSnap.forEach((c) => { const v = c.val(); if (v) list.push(v); });
-            mergedNotifications = list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            updateNotifBadge();
-          });
-        } else {
-          mergedNotifications = list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          updateNotifBadge();
-        }
-      });
-    }
-    db.ref('notifications').on('value', () => syncNotifications());
-
-    function updateNotifBadge() {
-      const lastSeen = Number(localStorage.getItem('fh_last_seen_notif') || 0);
-      const unread = mergedNotifications.filter(n => (n.timestamp || 0) > lastSeen).length;
-      const b = document.getElementById('notifBadge');
-      if (unread > 0) { b.style.display = 'flex'; b.textContent = unread > 9 ? '9+' : String(unread); }
-      else { b.style.display = 'none'; }
-    }
-
-    document.getElementById('btnOpenNotifs').addEventListener('click', () => {
-      const latest = mergedNotifications.reduce((m, n) => Math.max(m, n.timestamp || 0), 0);
-      localStorage.setItem('fh_last_seen_notif', String(Math.max(Date.now(), latest)));
-      updateNotifBadge();
-      const box = document.getElementById('notifsList');
-      if (!mergedNotifications.length) {
-        box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">لا توجد إشعارات حالياً</div>';
-      } else {
-        box.innerHTML = mergedNotifications.map(n => `
-          <div class="card" style="margin-bottom:10px;border-right:4px solid ${n.type==='debt'?'var(--danger)':(n.type==='booking'?'var(--emerald)':'var(--gold)')};">
-            <div style="font-size:13px;font-weight:800;">${n.title || 'إشعار'}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${n.message || ''}</div>
-            <div style="font-size:10px;color:var(--gold);margin-top:5px;">${n.dateLabel || ''}</div>
-          </div>
-        `).join('');
-      }
-      openModal('notifsModal');
-    });
-
-    function renderShopSettings() {
-      const pill = document.getElementById('shopStatusPill');
-      const banner = document.getElementById('closedBanner');
-      pill.className = 'status-pill';
-      if (shopSettings.status === 'closed') {
-        pill.textContent = 'مغلق مؤقتاً'; pill.classList.add('closed');
-        banner.style.display = 'block';
-        banner.textContent = shopSettings.closeMessage || 'الصالون مغلق مؤقتاً حالياً — نعود لخدمتكم قريباً';
-      } else if (shopSettings.status === 'full_today') {
-        pill.textContent = 'مكتمل اليوم'; pill.classList.add('full'); banner.style.display = 'none';
-      } else {
-        pill.textContent = 'مفتوح الآن'; banner.style.display = 'none';
-      }
-
-      document.getElementById('heroWorkHours').textContent = shopSettings.workHours || 'مفتوح يومياً حسب المواعيد المتاحة';
-      document.getElementById('btnHomeWa').onclick = () => openWhatsApp(shopSettings.whatsappNumber, 'مرحباً فلاح الحسن، أرغب بالاستفسار عن المواعيد.');
-
-      const apkBtn = document.getElementById('btnDownloadApk');
-      if (shopSettings.apkDownloadUrl && shopSettings.apkDownloadUrl.startsWith('http')) {
-        apkBtn.href = shopSettings.apkDownloadUrl;
-        apkBtn.textContent = `⬇ تحميل APK (${shopSettings.appVersion || 'v6.1'})`;
-        apkBtn.style.display = 'inline-flex';
-      } else { apkBtn.style.display = 'none'; }
-
-      const oc = document.getElementById('offerCard');
-      if (shopSettings.offerTitle) {
-        oc.style.display = 'block';
-        document.getElementById('offerTitle').textContent = shopSettings.offerTitle;
-        document.getElementById('offerSubtitle').textContent = shopSettings.offerSubtitle || '';
-      } else { oc.style.display = 'none'; }
-
-      document.getElementById('masterNumEl').textContent = shopSettings.masterCardNumber || 'لم يتم إضافة رقم الماستر بعد';
-      document.getElementById('masterOwnerEl').textContent = shopSettings.masterCardOwner || '';
-
-      const locCard = document.getElementById('locationSocialCard');
-      const aboutEl = document.getElementById('aboutTextEl');
-      const addrEl = document.getElementById('addressTextEl');
-      const socialBox = document.getElementById('socialLinksBox');
-      let hasAny = false;
-      if (shopSettings.aboutText) { aboutEl.textContent = shopSettings.aboutText; aboutEl.style.display = 'block'; hasAny = true; } else aboutEl.style.display = 'none';
-      if (shopSettings.addressText) { addrEl.textContent = '📍 ' + shopSettings.addressText; addrEl.style.display = 'block'; hasAny = true; } else addrEl.style.display = 'none';
-      const links = [];
-      if (shopSettings.mapsUrl) links.push(`<a class="social-pill" href="${shopSettings.mapsUrl}" target="_blank">🗺️ الموقع على الخريطة</a>`);
-      if (shopSettings.instagramUrl) links.push(`<a class="social-pill" href="${shopSettings.instagramUrl}" target="_blank">📸 إنستغرام</a>`);
-      if (shopSettings.tiktokUrl) links.push(`<a class="social-pill" href="${shopSettings.tiktokUrl}" target="_blank">🎵 تيك توك</a>`);
-      if (shopSettings.facebookUrl) links.push(`<a class="social-pill" href="${shopSettings.facebookUrl}" target="_blank">📘 فيسبوك</a>`);
-      if (links.length) hasAny = true;
-      socialBox.innerHTML = links.join('');
-      locCard.style.display = hasAny ? 'block' : 'none';
-
-      renderSlots();
-    }
-
-    function renderHomeServices() {
+    function renderServices() {
       const cats = ['الكل', ...new Set(services.map(s => (s.category || '').trim()).filter(Boolean))];
       if (!cats.includes(selectedCategory)) selectedCategory = 'الكل';
       document.getElementById('catChips').innerHTML = cats.map(c =>
         `<div class="chip ${c===selectedCategory?'active':''}" onclick="pickCategory('${c.replace(/'/g, '')}')">${c}</div>`
       ).join('');
       const filtered = selectedCategory === 'الكل' ? services : services.filter(s => s.category === selectedCategory);
-      document.getElementById('servicesCount').textContent = filtered.length ? `${filtered.length} خدمة` : '';
       const box = document.getElementById('servicesList');
       if (!filtered.length) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">لا توجد خدمات مضافة من الإدارة بعد</div>';
+        box.innerHTML = '<div class="srv-card" style="grid-column:1/-1;justify-content:center;color:var(--muted);">لا توجد خدمات مضافة من الإدارة بعد</div>';
         return;
       }
       box.innerHTML = filtered.map(s => `
-        <div class="service-item">
+        <div class="srv-card">
           <div>
-            <div class="service-name">${s.name}</div>
-            <div class="service-meta">${s.category || 'حلاقة'} • ${s.durationMin || 30} دقيقة</div>
-            <div class="service-price">${fmtIqd(s.priceIqd)}</div>
+            <div class="srv-name">${s.name}</div>
+            <div class="srv-meta">${s.category || 'حلاقة'} • ${s.durationMin || 30} دقيقة</div>
+            <div class="srv-price">${fmtIqd(s.priceIqd)}</div>
           </div>
-          <button class="service-book-btn" onclick="quickBookService('${s.id}')">احجز الآن</button>
+          <a href="./app.html?service=${encodeURIComponent(s.id)}" class="btn btn-outline btn-sm">احجز</a>
         </div>
       `).join('');
     }
-    function pickCategory(c) { selectedCategory = c; renderHomeServices(); }
-    function quickBookService(id) {
-      switchTab('book');
-      const sel = document.getElementById('selService');
-      if (sel) { sel.value = id; updateBookingSummary(); }
-    }
-
-    function renderBookingServices() {
-      const sel = document.getElementById('selService');
-      sel.innerHTML = services.length
-        ? services.map(s => `<option value="${s.id}">${s.name} — ${fmtIqd(s.priceIqd)} (${s.durationMin || 30} د)</option>`).join('')
-        : '<option value="">لا توجد خدمات مضافة بعد</option>';
-      sel.onchange = updateBookingSummary;
-      updateBookingSummary();
-    }
-
-    function renderAddons() {
-      const sec = document.getElementById('addonsSection');
-      const box = document.getElementById('addonsBox');
-      if (!addons.length) { sec.style.display = 'none'; return; }
-      sec.style.display = 'block';
-      box.innerHTML = addons.map(a => `
-        <label class="addon-row">
-          <input type="checkbox" class="addon-cb" value="${a.id}" data-name="${a.name}" data-price="${a.priceIqd}" onchange="updateBookingSummary()" />
-          <span>${a.name} (+${fmtIqd(a.priceIqd)})</span>
-        </label>
-      `).join('');
-    }
-
-    function renderDays() {
-      const days = ['اليوم', 'غداً', 'بعد غد'];
-      document.getElementById('daysGrid').innerHTML = days.map((d, idx) => {
-        const dt = new Date(); dt.setDate(dt.getDate() + idx);
-        const dateStr = `${String(dt.getDate()).padStart(2,'0')} / ${String(dt.getMonth()+1).padStart(2,'0')}`;
-        return `<div class="day-card ${d===selectedDay?'active':''}" onclick="pickDay('${d}')"><div class="d-name">${d}</div><div class="d-date">${dateStr}</div></div>`;
-      }).join('');
-    }
-    function pickDay(d) { selectedDay = d; selectedSlot = null; renderDays(); renderSlots(); updateBookingSummary(); }
-
-    function isSlotTaken(day, slot) {
-      return allBookings.some(b => b.status === 'confirmed' && b.dayLabel === day && b.timeSlot === slot);
-    }
-
-    function renderSlots() {
-      const grid = document.getElementById('slotsGrid');
-      const hint = document.getElementById('workHoursHint');
-      if (shopSettings.status === 'full_today' && selectedDay === 'اليوم') {
-        hint.textContent = 'مواعيد اليوم مكتملة — اختر غداً أو بعد غد';
-        grid.innerHTML = ''; return;
-      }
-      const slots = getDynamicSlots(selectedDay);
-      hint.textContent = slots.length ? (shopSettings.workHours || '') : 'لا توجد أوقات متبقية لهذا اليوم — اختر غداً أو بعد غد';
-      grid.innerHTML = slots.map(s => {
-        const taken = isSlotTaken(selectedDay, s);
-        const cls = taken ? 'slot-btn taken' : (s === selectedSlot ? 'slot-btn active' : 'slot-btn');
-        return `<button type="button" class="${cls}" ${taken ? 'disabled' : `onclick="pickSlot('${s}')"`}>${taken ? s + '<br/>محجوز' : s}</button>`;
-      }).join('');
-    }
-    function pickSlot(s) { selectedSlot = s; renderSlots(); updateBookingSummary(); }
-
-    function setPayMethod(m) {
-      paymentMethod = m;
-      document.getElementById('payCashBtn').classList.toggle('active', m === 'cash');
-      document.getElementById('payMasterBtn').classList.toggle('active', m === 'mastercard');
-      document.getElementById('masterBox').style.display = m === 'mastercard' ? 'block' : 'none';
-      updateBookingSummary();
-    }
-    function copyMaster() {
-      if (!shopSettings.masterCardNumber) { showToast('لا يوجد رقم ماستر مضاف'); return; }
-      navigator.clipboard.writeText(shopSettings.masterCardNumber).then(() => showToast('تم نسخ رقم البطاقة ✓'));
-    }
-
-    function getSelectedBookingCalc() {
-      const selId = document.getElementById('selService').value;
-      const srv = services.find(s => s.id === selId) || services[0];
-      const chosenAddons = [...document.querySelectorAll('.addon-cb:checked')].map(el => ({
-        name: el.dataset.name, price: Number(el.dataset.price || 0)
-      }));
-      const useReward = document.getElementById('freeCutCard').style.display !== 'none' && document.getElementById('cbFreeCut').checked;
-      const discountPct = (currentUserData && currentUserData.discountPercent) ? currentUserData.discountPercent : 0;
-      const base = srv ? (useReward ? 0 : Math.round(srv.priceIqd - (srv.priceIqd * discountPct / 100))) : 0;
-      const total = Math.max(0, base + chosenAddons.reduce((a, b) => a + b.price, 0));
-      return { srv, chosenAddons, useReward, total };
-    }
-
-    function updateBookingSummary() {
-      const { srv, chosenAddons, useReward, total } = getSelectedBookingCalc();
-      const box = document.getElementById('bookingSummary');
-      if (!srv) { box.textContent = 'بانتظار إضافة الخدمات من الإدارة.'; return; }
-      const addonLine = chosenAddons.length ? `<br/>إضافات: ${chosenAddons.map(a => a.name).join(' + ')}` : '';
-      const payLabel = paymentMethod === 'mastercard' ? 'تحويل ماستر كارد' : 'كاش عند الحضور';
-      const priceStr = total === 0 ? 'مجاني (مكافأة الولاء)' : fmtIqd(total);
-      box.innerHTML = `<b>الخدمة:</b> ${srv.name}${addonLine}<br/><b>الموعد:</b> ${selectedDay} — ${selectedSlot || 'لم يُختر بعد'}<br/><b>الدفع:</b> ${payLabel} | <b>الإجمالي:</b> <span style="color:var(--gold)">${priceStr}</span>`;
-    }
-
-    async function submitBooking() {
-      if (!currentUser) { showToast('يرجى تسجيل الدخول أولاً من تبويب حسابي'); switchTab('profile'); return; }
-      if (shopSettings.status === 'closed') { showToast(shopSettings.closeMessage || 'المحل مغلق حالياً'); return; }
-      if (shopSettings.status === 'full_today' && selectedDay === 'اليوم') { showToast('مواعيد اليوم مكتملة — اختر غداً'); return; }
-      if (!selectedSlot) { showToast('يرجى اختيار وقت متاح أولاً'); return; }
-      const { srv, chosenAddons, useReward, total } = getSelectedBookingCalc();
-      if (!srv) return;
-
-      const id = 'BK-' + Date.now();
-      const code = '#FH-' + (1000 + Math.floor(Math.random() * 8999));
-      const noteText = document.getElementById('inpNote').value.trim();
-      const addonStr = chosenAddons.length ? 'إضافات: ' + chosenAddons.map(a => a.name).join(' + ') : '';
-      const combinedNote = [addonStr, noteText].filter(Boolean).join(' · ');
-
-      const booking = {
-        id, code,
-        userId: currentUser.uid,
-        userName: (currentUserData && currentUserData.name) || currentUser.displayName || 'زبون',
-        userPhone: (currentUserData && currentUserData.phone) || '',
-        serviceName: srv.name,
-        priceIqd: total,
-        dayLabel: selectedDay,
-        timeSlot: selectedSlot,
-        paymentMethod,
-        note: combinedNote,
-        usedReward: useReward,
-        status: 'confirmed',
-        createdAt: Date.now()
-      };
-
-      await db.ref('bookings/' + id).set(booking);
-
-      if (useReward && currentUserData) {
-        const updates = {};
-        if ((currentUserData.freeCutsAvailable || 0) > 0) updates.freeCutsAvailable = currentUserData.freeCutsAvailable - 1;
-        else updates.loyaltyPoints = Math.max(0, (currentUserData.loyaltyPoints || 0) - 5);
-        await db.ref('users/' + currentUser.uid).update(updates);
-      }
-
-      const notifyEndpoint = (shopSettings.bookingNotifyUrl && shopSettings.bookingNotifyUrl.startsWith('http'))
-        ? shopSettings.bookingNotifyUrl
-        : './api/notify-admin';
-      fetch(notifyEndpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(booking)
-      }).catch(() => {});
-
-      selectedSlot = null;
-      showToast(`تم تأكيد حجزك بنجاح (${code}) ✓`);
-      switchTab('bookings');
-    }
-
-    function renderMyBookings() {
-      const box = document.getElementById('myBookingsList');
-      if (!currentUser) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">سجّل دخولك من تبويب <b>حسابي</b> لمشاهدة حجوزاتك.</div>';
-        return;
-      }
-      const mine = allBookings.filter(b => b.userId === currentUser.uid);
-      if (!mine.length) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد حجوزات بعد — احجز أول موعد لك الآن!</div>';
-        return;
-      }
-      box.innerHTML = mine.map(b => {
-        const stLabel = b.status === 'done' ? 'مكتمل ✓' : (b.status === 'cancelled' ? 'ملغى' : 'مؤكد');
-        const stCls = b.status === 'done' ? 'status-pill' : (b.status === 'cancelled' ? 'status-pill closed' : 'status-pill full');
-        return `
-          <div class="ticket">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <b style="color:var(--gold);">${b.code || '#FH'}</b>
-              <span class="${stCls}">${stLabel}</span>
-            </div>
-            <div style="font-size:15px;font-weight:800;margin-top:8px;">${b.serviceName}</div>
-            <div style="font-size:12px;color:var(--emerald);margin-top:3px;">${b.dayLabel} • ${b.timeSlot}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${b.usedReward ? 'حلاقة مجانية' : fmtIqd(b.priceIqd)} • ${b.paymentMethod==='mastercard'?'ماستر كارد':'كاش'}</div>
-            ${b.status === 'confirmed' ? `
-              <div class="btn-row">
-                <button class="btn btn-wa" style="height:36px;font-size:12px;" onclick="openWhatsApp(shopSettings.whatsappNumber, 'مرحباً فلاح الحسن، تأكيد حجزي ${b.code} (${b.dayLabel} - ${b.timeSlot})')">تأكيد واتساب</button>
-                <button class="btn btn-danger-soft" style="height:36px;font-size:12px;" onclick="cancelMyBooking('${b.id}')">إلغاء</button>
-              </div>` : ''}
-          </div>`;
-      }).join('');
-    }
-    async function cancelMyBooking(id) {
-      await db.ref('bookings/' + id + '/status').set('cancelled');
-      showToast('تم إلغاء الموعد');
-    }
-
-    auth.onAuthStateChanged((user) => {
-      currentUser = user;
-      if (user) {
-        document.getElementById('authSection').style.display = 'none';
-        document.getElementById('profileSection').style.display = 'block';
-        db.ref('users/' + user.uid).on('value', (snap) => {
-          const val = snap.val();
-          if (!val) {
-            const initUser = {
-              uid: user.uid, name: user.displayName || 'زبون جديد', email: user.email || '',
-              photoUrl: user.photoURL || '', phone: '', authProvider: 'web', isProfileComplete: false,
-              accountPoints: 0, loyaltyPoints: 0, freeCutsAvailable: 0, totalVisits: 0,
-              discountPercent: 0, deferredBalanceIqd: 0, deferredStatus: 'paid',
-              notificationsEnabled: true, createdAt: Date.now()
-            };
-            db.ref('users/' + user.uid).set(initUser);
-            currentUserData = initUser;
-          } else { currentUserData = val; }
-          renderProfile();
-          syncNotifications();
-        });
-        db.ref('debts/' + user.uid + '/transactions').on('value', (snap) => {
-          const txs = [];
-          snap.forEach(c => { const v = c.val(); if (v) txs.push(v); });
-          txs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          const el = document.getElementById('debtHistoryList');
-          el.innerHTML = txs.length ? txs.slice(0, 6).map(t =>
-            `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);"><span>${t.description || ''}</span><b style="color:${t.type==='payment'?'var(--emerald)':'var(--danger)'}">${t.type==='payment'?'-':'+'}${fmtIqd(t.amountIqd)}</b></div>`
-          ).join('') : 'لا توجد حركات مسجلة.';
-        });
-      } else {
-        currentUserData = null;
-        document.getElementById('authSection').style.display = 'block';
-        document.getElementById('profileSection').style.display = 'none';
-        document.getElementById('freeCutCard').style.display = 'none';
-      }
-      renderMyBookings();
-    });
-
-    function renderProfile() {
-      const u = currentUserData; if (!u) return;
-      document.getElementById('profName').textContent = u.name || 'زبون';
-      document.getElementById('profPhone').textContent = u.phone || u.email || '';
-      if (u.photoUrl) document.getElementById('profAvatar').src = u.photoUrl;
-      const pts = u.accountPoints || 0;
-      const rank = pts >= 500 ? 'عضو ملكي VIP' : (pts >= 250 ? 'عضو ذهبي' : (pts >= 100 ? 'عضو فضي' : 'عضو كلاسيك'));
-      document.getElementById('profRank').textContent = rank;
-      document.getElementById('stVisits').textContent = u.totalVisits || 0;
-      document.getElementById('stPoints').textContent = pts;
-      document.getElementById('stFree').textContent = u.freeCutsAvailable || 0;
-      if (!document.getElementById('editName').value) document.getElementById('editName').value = u.name || '';
-      if (!document.getElementById('editPhone').value) document.getElementById('editPhone').value = u.phone || '';
-
-      const lp = u.loyaltyPoints || 0;
-      document.getElementById('loyaltyStamps').innerHTML = [1,2,3,4,5].map(i =>
-        `<div class="stamp ${i<=lp?'done':''}">${i<=lp?'✓':i}</div>`
-      ).join('');
-
-      const debt = u.deferredBalanceIqd || 0;
-      const dEl = document.getElementById('debtAmountEl');
-      dEl.textContent = debt > 0 ? fmtIqd(debt) : 'خالص ✓';
-      dEl.style.color = debt > 0 ? 'var(--danger)' : 'var(--emerald)';
-      document.getElementById('freeCutCard').style.display = ((u.freeCutsAvailable || 0) > 0 || lp >= 5) ? 'block' : 'none';
-    }
-
-    async function loginGoogle() {
-      try {
-        await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-        showToast('أهلاً بك في حلاقة فلاح الحسن ✓');
-      } catch (e) {
-        showToast('تأكد من إضافة رابط الموقع في Firebase Authorized Domains');
-      }
-    }
-    async function loginEmail(isSignUp) {
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPass').value.trim();
-      if (!email || pass.length < 6) { showToast('أدخل إيميل صحيح وكلمة مرور 6 أحرف على الأقل'); return; }
-      try {
-        if (isSignUp) await auth.createUserWithEmailAndPassword(email, pass);
-        else await auth.signInWithEmailAndPassword(email, pass);
-        showToast('تم تسجيل الدخول بنجاح ✓');
-      } catch (e) { showToast(e.message || 'تعذر تسجيل الدخول'); }
-    }
-    async function saveProfileInfo() {
-      if (!currentUser) return;
-      const name = document.getElementById('editName').value.trim();
-      const phone = normalizeArabicDigits(document.getElementById('editPhone').value.trim());
-      if (!name) { showToast('أدخل الاسم الكامل'); return; }
-      await db.ref('users/' + currentUser.uid).update({ name, phone, isProfileComplete: true });
-      showToast('تم حفظ بياناتك بنجاح ✓');
-    }
-    function openLogoutModal() { openModal('logoutModal'); }
-    async function confirmLogout() { closeModal('logoutModal'); await auth.signOut(); showToast('تم تسجيل الخروج'); }
-
-    renderDays();
+    function pickCategory(c) { selectedCategory = c; renderServices(); }
   </script>
 </body>
 </html>
