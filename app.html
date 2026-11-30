@@ -489,22 +489,17 @@
           const scriptUrl = (reg.active && reg.active.scriptURL) || (reg.installing && reg.installing.scriptURL) || '';
           if (scriptUrl.endsWith('/sw.js')) {
             await reg.unregister();
-          } else if (scriptUrl.includes('OneSignalSDKWorker')) {
-            reg.update().catch(() => {});
           }
         }
       } catch (_) {}
     }
-    cleanupLegacyServiceWorkers();
-
-    // OneSignal Web Push v16 Setup (Unified Worker — Web Push + PWA Auto-Update)
+    // OneSignal Web Push v16 Setup (Pure official worker, zero race condition)
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
       try {
+        await cleanupLegacyServiceWorkers();
         await OneSignal.init({
           appId: "a8a30a4b-faf1-4ff2-8763-a3c777d4a28f",
-          serviceWorkerPath: "/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "/" },
           notifyButton: { enable: false },
           allowLocalhostAsSecureOrigin: true
         });
