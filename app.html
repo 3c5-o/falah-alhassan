@@ -460,6 +460,22 @@
     </div>
   </div>
 
+  <!-- Mandatory Notification Permission Gate -->
+  <div id="notifGateModal" class="modal-bg" style="z-index:130;">
+    <div class="modal-card" style="text-align:center;">
+      <div style="width:58px;height:58px;border-radius:18px;background:var(--gold-soft);border:1.5px solid var(--gold);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <h3 style="font-size:18px;font-weight:900;color:var(--gold);margin-top:12px;">تفعيل الإشعارات إلزامي للاستمرار</h3>
+      <p id="notifGateMsg" style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.8;">
+        يعتمد تطبيق حلاقة فلاح الحسن على الإشعارات الفورية لإبلاغك بتأكيد مواعيدك، تنبيهات إغلاق الصالون، والعروض الخاصة.
+      </p>
+      <button type="button" id="btnGateEnablePush" class="btn btn-gold btn-full" style="margin-top:16px;" onclick="requestMandatoryPush()">السماح وتفعيل الإشعارات الآن</button>
+      <button type="button" id="btnGateRecheck" class="btn btn-outline btn-full" style="margin-top:8px;display:none;" onclick="checkMandatoryPushGate()">تم التفعيل — إعادة الفحص</button>
+      <button type="button" id="btnGateIosSkip" style="margin-top:12px;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;text-decoration:underline;cursor:pointer;display:none;" onclick="closeModal('notifGateModal')">متابعة للتصفح فقط (آيفون قبل التثبيت)</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <!-- Firebase v9 Compat SDK -->
@@ -538,6 +554,70 @@
           btn.style.opacity = '1';
         }
       } catch (_) {}
+    }
+
+
+    function checkMandatoryPushGate() {
+      if (!currentUser) return;
+      if (typeof Notification === 'undefined') return; // Unsupported old browser
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const msgEl = document.getElementById('notifGateMsg');
+      const btnEnable = document.getElementById('btnGateEnablePush');
+      const btnRecheck = document.getElementById('btnGateRecheck');
+      const btnIosSkip = document.getElementById('btnGateIosSkip');
+
+      if (Notification.permission === 'granted') {
+        closeModal('notifGateModal');
+        window.OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.User.PushSubscription.optIn();
+            if (currentUser) await OneSignal.login(currentUser.uid);
+            refreshWebPushStatus(OneSignal);
+          } catch (_) {}
+        });
+        return;
+      }
+
+      openModal('notifGateModal');
+      if (isIos && !isStandalone) {
+        msgEl.innerHTML = 'على هواتف الآيفون، يجب <b>تثبيت التطبيق على الشاشة الرئيسية</b> (زر المشاركة ← إضافة إلى الصفحة الرئيسية) ثم فتحه من الأيقونة لتفعيل الإشعارات الفورية.';
+        btnEnable.textContent = 'طريقة التثبيت على الآيفون';
+        btnRecheck.style.display = 'none';
+        btnIosSkip.style.display = 'inline-block';
+      } else if (Notification.permission === 'denied') {
+        msgEl.innerHTML = 'الإشعارات محظورة حالياً في المتصفح. اضغط على <b>أيقونة القفل/الإعدادات</b> بجانب رابط الموقع بالأعلى ← اسمح بـ <b>الإشعارات (Notifications)</b> ← ثم اضغط إعادة الفحص.';
+        btnEnable.style.display = 'none';
+        btnRecheck.style.display = 'inline-flex';
+        btnIosSkip.style.display = 'none';
+      } else {
+        msgEl.textContent = 'يعتمد تطبيق حلاقة فلاح الحسن على الإشعارات الفورية لإبلاغك بتأكيد مواعيدك، تنبيهات إغلاق الصالون، والعروض الخاصة.';
+        btnEnable.style.display = 'inline-flex';
+        btnEnable.textContent = 'السماح وتفعيل الإشعارات الآن';
+        btnRecheck.style.display = 'none';
+        btnIosSkip.style.display = 'none';
+      }
+    }
+
+    function requestMandatoryPush() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isIos && !isStandalone) {
+        closeModal('notifGateModal');
+        openModal('installHelpModal');
+        return;
+      }
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          await OneSignal.User.PushSubscription.optIn();
+          if (currentUser) await OneSignal.login(currentUser.uid);
+          refreshWebPushStatus(OneSignal);
+          checkMandatoryPushGate();
+        } catch (_) {
+          checkMandatoryPushGate();
+        }
+      });
     }
 
     function enableWebPush() {
@@ -1033,6 +1113,7 @@
           renderProfile();
           syncNotifications();
           renderMyBookings();
+          setTimeout(checkMandatoryPushGate, 450);
           if (preselectServiceId) switchTab('book');
         }
       });
