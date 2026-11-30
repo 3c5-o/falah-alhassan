@@ -343,13 +343,17 @@
 
         <div id="bookingSummary" class="card" style="background:var(--elevated);margin-top:14px;font-size:12.5px;line-height:1.75;"></div>
 
-        <button type="button" class="btn btn-gold btn-full" onclick="submitBooking()">تأكيد الحجز الآن</button>
+        <button type="button" id="btnSubmitBooking" class="btn btn-gold btn-full" onclick="submitBooking()">تأكيد الحجز الآن</button>
       </div>
     </section>
 
     <!-- TAB 3: MY BOOKINGS -->
     <section id="tab-bookings" class="tab-view">
       <div class="sec-title" style="margin-top:0;"><span>مواعيدي وتذاكر الحجز</span></div>
+      <div class="pay-row" style="margin-top:0;margin-bottom:12px;">
+        <button type="button" class="pay-opt active" id="bkFilterUpcoming" onclick="setBookingFilter('upcoming')">القادمة</button>
+        <button type="button" class="pay-opt" id="bkFilterHistory" onclick="setBookingFilter('history')">السجل السابق</button>
+      </div>
       <div id="myBookingsList"></div>
     </section>
 
@@ -392,6 +396,10 @@
           <div style="font-size:14px;font-weight:800;">الحساب الآجل (الديون)</div>
           <div id="debtAmountEl" style="font-size:15px;font-weight:900;color:var(--emerald);">خالص</div>
         </div>
+        <div id="debtPayActions" class="btn-row" style="display:none;margin-top:10px;">
+          <button type="button" class="btn btn-gold-soft btn-sm" onclick="copyMaster()">نسخ الماستر للتسديد</button>
+          <button type="button" class="btn btn-wa btn-sm" onclick="sendDebtReceiptWa()">إرسال إيصال واتساب</button>
+        </div>
         <div id="debtHistoryList" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
       </div>
 
@@ -399,6 +407,7 @@
         <div style="font-size:14px;font-weight:800;color:var(--gold);">تعديل بيانات الحساب</div>
         <input id="editName" class="input" placeholder="الاسم الكامل" />
         <input id="editPhone" class="input" placeholder="07XXXXXXXXX" style="direction:ltr;" />
+        <input id="editStyleNote" class="input" placeholder="القصة المفضلة (مثال: تدريج أوروبي + تحديد لحية)" />
         <button type="button" class="btn btn-gold-soft btn-sm btn-full" style="margin-top:10px;" onclick="saveProfileInfo()">حفظ التعديلات</button>
       </div>
 
@@ -446,6 +455,17 @@
         • <b>للأندرويد (Chrome):</b> اضغط قائمة المتصفح بالأعلى ثم اختر <b>تثبيت التطبيق / الإضافة إلى الشاشة الرئيسية</b>.
       </p>
       <button class="btn btn-gold btn-full" style="margin-top:16px;" onclick="closeModal('installHelpModal')">حسناً</button>
+    </div>
+  </div>
+
+  <div id="cancelBookingModal" class="modal-bg">
+    <div class="modal-card" style="text-align:center;">
+      <h3 style="font-size:17px;font-weight:900;color:var(--gold);">تأكيد إلغاء الموعد</h3>
+      <p id="cancelBookingMsg" style="font-size:13px;color:var(--muted);margin-top:8px;">هل أنت متأكد من إلغاء هذا الحجز؟</p>
+      <div class="btn-row" style="margin-top:18px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('cancelBookingModal')">تراجع</button>
+        <button type="button" class="btn" style="background:var(--danger);color:#fff;" onclick="confirmCancelBooking()">نعم، إلغاء الموعد</button>
+      </div>
     </div>
   </div>
 
@@ -690,6 +710,12 @@
     let paymentMethod = 'cash';
     let mergedNotifications = [];
     let splashDone = false;
+    let isSubmittingBooking = false;
+    let bookingFilter = 'upcoming';
+    let pendingCancelBookingId = null;
+    let liveGeneralNotifs = [];
+    let livePersonalNotifs = [];
+    let userNotifRef = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const preselectServiceId = urlParams.get('service');
@@ -791,6 +817,13 @@
         }
         return out;
       }
+      if (shopSettings.workHours) {
+        const parts = String(shopSettings.workHours).split(/[-–]|إلى/);
+        if (parts.length >= 2) {
+          const ps = parseTimeToMin(parts[0]), pe = parseTimeToMin(parts[1]);
+          if (ps !== null && pe !== null) { addRange(ps, pe); return out; }
+        }
+      }
       addRange(10 * 60, 23 * 60);
       return out;
     }
@@ -823,24 +856,30 @@
       renderMyBookings();
     });
 
+    function rebuildMergedNotifications() {
+      const cutoff = (currentUserData && currentUserData.createdAt) ? currentUserData.createdAt : 0;
+      const filteredGeneral = liveGeneralNotifs.filter(v => !cutoff || !v.timestamp || v.timestamp >= cutoff);
+      mergedNotifications = [...filteredGeneral, ...livePersonalNotifs].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      updateNotifBadge();
+    }
     function syncNotifications() {
-      db.ref('notifications').once('value').then((snap) => {
-        const list = [];
-        const cutoff = (currentUserData && currentUserData.createdAt) ? currentUserData.createdAt : 0;
-        snap.forEach((c) => {
-          const v = c.val();
-          if (v && (!cutoff || !v.timestamp || v.timestamp >= cutoff)) list.push(v);
-        });
-        if (currentUser) {
-          db.ref('user_notifications/' + currentUser.uid).once('value').then((uSnap) => {
-            uSnap.forEach((c) => { const v = c.val(); if (v) list.push(v); });
-            mergedNotifications = list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            updateNotifBadge();
-          });
-        }
+      rebuildMergedNotifications();
+    }
+    db.ref('notifications').on('value', (snap) => {
+      liveGeneralNotifs = [];
+      snap.forEach((c) => { const v = c.val(); if (v) liveGeneralNotifs.push(v); });
+      rebuildMergedNotifications();
+    });
+    function attachLiveUserNotifications(uid) {
+      if (userNotifRef) { userNotifRef.off(); userNotifRef = null; }
+      if (!uid) { livePersonalNotifs = []; rebuildMergedNotifications(); return; }
+      userNotifRef = db.ref('user_notifications/' + uid);
+      userNotifRef.on('value', (uSnap) => {
+        livePersonalNotifs = [];
+        uSnap.forEach((c) => { const v = c.val(); if (v) livePersonalNotifs.push(v); });
+        rebuildMergedNotifications();
       });
     }
-    db.ref('notifications').on('value', () => syncNotifications());
 
     function updateNotifBadge() {
       const lastSeen = Number(localStorage.getItem('fh_last_seen_notif') || 0);
@@ -998,12 +1037,23 @@
     }
 
     async function submitBooking() {
-      if (!currentUser) return;
+      if (!currentUser || isSubmittingBooking) return;
       if (shopSettings.status === 'closed') { showToast(shopSettings.closeMessage || 'المحل مغلق حالياً'); return; }
       if (shopSettings.status === 'full_today' && selectedDay === 'اليوم') { showToast('مواعيد اليوم مكتملة — اختر غداً'); return; }
       if (!selectedSlot) { showToast('يرجى اختيار وقت متاح أولاً'); return; }
+      if (isSlotTaken(selectedDay, selectedSlot)) {
+        showToast('عذراً، تم حجز هذا الوقت للتو — يرجى اختيار وقت آخر');
+        selectedSlot = null;
+        renderSlots();
+        updateBookingSummary();
+        return;
+      }
       const { srv, chosenAddons, useReward, total } = getSelectedBookingCalc();
       if (!srv) return;
+      isSubmittingBooking = true;
+      const submitBtn = document.getElementById('btnSubmitBooking');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'جاري تأكيد الحجز...'; }
+      try {
 
       const id = 'BK-' + Date.now();
       const code = '#FH-' + (1000 + Math.floor(Math.random() * 8999));
@@ -1038,12 +1088,26 @@
       selectedSlot = null;
       showToast(`تم تأكيد حجزك بنجاح (${code})`);
       switchTab('bookings');
+      } catch (err) {
+        showToast('تعذر إتمام الحجز، حاول مرة أخرى');
+      } finally {
+        isSubmittingBooking = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'تأكيد الحجز الآن'; }
+      }
     }
 
+    function setBookingFilter(f) {
+      bookingFilter = f;
+      document.getElementById('bkFilterUpcoming').classList.toggle('active', f === 'upcoming');
+      document.getElementById('bkFilterHistory').classList.toggle('active', f === 'history');
+      renderMyBookings();
+    }
     function renderMyBookings() {
       const box = document.getElementById('myBookingsList');
       if (!currentUser) return;
-      const mine = allBookings.filter(b => b.userId === currentUser.uid);
+      const mine = allBookings.filter(b => b.userId === currentUser.uid && (
+        bookingFilter === 'upcoming' ? b.status === 'confirmed' : b.status !== 'confirmed'
+      ));
       box.innerHTML = mine.length ? mine.map(b => {
         const stLabel = b.status === 'done' ? 'مكتمل' : (b.status === 'cancelled' ? 'ملغى' : 'مؤكد');
         const stCls = b.status === 'done' ? 'pill ok' : (b.status === 'cancelled' ? 'pill bad' : 'pill');
@@ -1059,12 +1123,21 @@
             ${b.status === 'confirmed' ? `
               <div class="btn-row">
                 <button type="button" class="btn btn-wa btn-sm" onclick="openWhatsApp(shopSettings.whatsappNumber, 'مرحباً فلاح الحسن، تأكيد حجزي ${b.code} (${b.dayLabel} - ${b.timeSlot})')">تأكيد واتساب</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="cancelMyBooking('${b.id}')">إلغاء</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="askCancelBooking('${b.id}', '${(b.code || '').replace(/'/g, '')}')">إلغاء</button>
               </div>` : ''}
           </div>`;
-      }).join('') : '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">لا توجد حجوزات بعد — احجز موعدك الأول الآن.</div>';
+      }).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">${bookingFilter==='upcoming'?'لا توجد مواعيد قادمة حالياً.':'لا يوجد سجل مواعيد سابقة.'}</div>`;
     }
-    async function cancelMyBooking(id) {
+    function askCancelBooking(id, code) {
+      pendingCancelBookingId = id;
+      document.getElementById('cancelBookingMsg').textContent = `هل أنت متأكد من إلغاء الموعد ${code}؟`;
+      openModal('cancelBookingModal');
+    }
+    async function confirmCancelBooking() {
+      const id = pendingCancelBookingId;
+      closeModal('cancelBookingModal');
+      if (!id) return;
+      pendingCancelBookingId = null;
       await db.ref('bookings/' + id + '/status').set('cancelled');
       showToast('تم إلغاء الموعد');
     }
@@ -1073,11 +1146,13 @@
     auth.onAuthStateChanged((user) => {
       currentUser = user;
       if (!user) {
+        attachLiveUserNotifications(null);
         currentUserData = null;
         showScreen('authGate');
         return;
       }
 
+      attachLiveUserNotifications(user.uid);
       // Link OneSignal Web Push External User ID!
       window.OneSignalDeferred.push(async function(OneSignal) {
         try { await OneSignal.login(user.uid); } catch (_) {}
@@ -1134,6 +1209,12 @@
       const phone = validateIraqPhoneWeb(document.getElementById('cpPhone').value.trim());
       if (name.length < 2) { showToast('يرجى إدخال اسمك الكامل'); return; }
       if (!phone) { showToast('يرجى إدخال رقم هاتف عراقي صحيح يبدأ بـ 077 / 078 / 079 / 075'); return; }
+      const phoneSnap = await db.ref('phone_index/' + phone).once('value');
+      const existingOwner = phoneSnap.val();
+      if (existingOwner && existingOwner !== currentUser.uid) {
+        showToast('هذا الرقم مسجل مسبقاً لحساب آخر');
+        return;
+      }
       await db.ref('users/' + currentUser.uid).update({ name, phone, isProfileComplete: true });
       db.ref('phone_index/' + phone).set(currentUser.uid).catch(() => {});
       showToast('أهلاً بك في حلاقة فلاح الحسن');
@@ -1158,10 +1239,14 @@
         `<div class="stamp ${i<=lp?'done':''}">${i<=lp?'✓':i}</div>`
       ).join('');
 
+      if (!document.getElementById('editStyleNote').value && u.styleNote) document.getElementById('editStyleNote').value = u.styleNote;
+      if (!document.getElementById('inpNote').value && u.styleNote) document.getElementById('inpNote').value = u.styleNote;
+
       const debt = u.deferredBalanceIqd || 0;
       const dEl = document.getElementById('debtAmountEl');
       dEl.textContent = debt > 0 ? fmtIqd(debt) : 'خالص';
       dEl.style.color = debt > 0 ? 'var(--danger)' : 'var(--emerald)';
+      document.getElementById('debtPayActions').style.display = debt > 0 ? 'flex' : 'none';
       document.getElementById('freeCutCard').style.display = ((u.freeCutsAvailable || 0) > 0 || lp >= 5) ? 'block' : 'none';
     }
 
@@ -1254,12 +1339,33 @@
         else await auth.signInWithEmailAndPassword(email, pass);
       } catch (e) { showToast(e.message || 'تعذر تسجيل الدخول'); }
     }
+    function sendDebtReceiptWa() {
+      const debt = (currentUserData && currentUserData.deferredBalanceIqd) ? currentUserData.deferredBalanceIqd : 0;
+      const nm = (currentUserData && currentUserData.name) ? currentUserData.name : 'زبون';
+      openWhatsApp(shopSettings.whatsappNumber, `مرحباً فلاح الحسن، قمت بتحويل ${fmtIqd(debt)} لتسديد حسابي الآجل (${nm}).`);
+    }
+
     async function saveProfileInfo() {
       if (!currentUser) return;
       const name = document.getElementById('editName').value.trim();
-      const phone = normalizeArabicDigits(document.getElementById('editPhone').value.trim()).replace(/\D/g, '');
-      if (!name) { showToast('أدخل الاسم الكامل'); return; }
-      await db.ref('users/' + currentUser.uid).update({ name, phone, isProfileComplete: true });
+      const phone = validateIraqPhoneWeb(document.getElementById('editPhone').value.trim());
+      const styleNote = document.getElementById('editStyleNote').value.trim();
+      if (name.length < 2) { showToast('أدخل الاسم الكامل'); return; }
+      if (!phone) { showToast('يرجى إدخال رقم هاتف عراقي صحيح يبدأ بـ 077 / 078 / 079 / 075'); return; }
+
+      const oldPhone = (currentUserData && currentUserData.phone) ? currentUserData.phone : '';
+      if (phone !== oldPhone) {
+        const snap = await db.ref('phone_index/' + phone).once('value');
+        const ownerUid = snap.val();
+        if (ownerUid && ownerUid !== currentUser.uid) {
+          showToast('هذا الرقم مسجل مسبقاً لحساب آخر');
+          return;
+        }
+        if (oldPhone) db.ref('phone_index/' + oldPhone).remove().catch(() => {});
+        await db.ref('phone_index/' + phone).set(currentUser.uid);
+      }
+      await db.ref('users/' + currentUser.uid).update({ name, phone, styleNote, isProfileComplete: true });
+      document.getElementById('inpNote').value = styleNote;
       showToast('تم حفظ التعديلات بنجاح');
     }
     async function confirmLogout() {
