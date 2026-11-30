@@ -186,6 +186,68 @@
       .features-grid { grid-template-columns: 1fr; }
       .hero-cta-group .btn { width: 100%; }
     }
+
+    /* === SUMER DEVELOPER BRANDING === */
+    .splash-sumer { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; pointer-events: none; }
+    .splash-sumer-ar { font-size: 11px; color: #8A8A96; font-weight: 600; }
+    .splash-sumer-en { font-size: 10px; color: #C8A96A; font-weight: 800; letter-spacing: 0.2em; margin-top: 2px; }
+    .sumer-card {
+      width: 100%; margin-top: 14px; margin-bottom: 8px; padding: 12px 14px;
+      background: #121216; border: 1px solid #2E281C; border-radius: 16px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      text-align: right; font-family: inherit; transition: border-color 0.15s, transform 0.12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sumer-card:hover { border-color: #C8A96A; }
+    .sumer-card:active { transform: scale(0.985); }
+    .sumer-mini-ring {
+      width: 44px; height: 44px; border-radius: 50%; padding: 2px; flex-shrink: 0;
+      background: #0A0A0C; border: 1.5px solid #C8A96A; overflow: hidden;
+    }
+    .sumer-mini-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .sumer-sheet-bg {
+      position: fixed; inset: 0; background: rgba(2,6,16,0.84); backdrop-filter: blur(7px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 140; padding: 0;
+    }
+    .sumer-sheet-bg.open { display: flex; }
+    .sumer-sheet {
+      width: 100%; max-width: 460px; background: #0E0E12;
+      border: 1px solid #2E281C; border-bottom: none;
+      border-radius: 26px 26px 0 0; padding: 14px 22px 28px;
+      text-align: center; box-shadow: 0 -16px 50px rgba(0,0,0,0.65);
+      animation: sumerSlideUp 0.22s ease-out;
+    }
+    @keyframes sumerSlideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sumer-handle { width: 44px; height: 4px; background: #3A3630; border-radius: 99px; margin: 0 auto 18px; }
+    .sumer-avatar-ring {
+      width: 96px; height: 96px; border-radius: 50%; padding: 3px; margin: 0 auto;
+      background: #0A0A0C; border: 2px solid #C8A96A;
+      box-shadow: 0 0 28px rgba(200,169,106,0.22); overflow: hidden;
+    }
+    .sumer-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .sumer-title { font-size: 20px; font-weight: 900; color: #FFFFFF; margin-top: 14px; }
+    .sumer-badge {
+      display: inline-block; margin-top: 6px; padding: 4px 14px; border-radius: 99px;
+      background: #1E1A13; border: 1px solid #4A3E26; color: #C8A96A;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+    }
+    .sumer-bio { font-size: 13px; color: #B8B8C2; line-height: 1.75; margin-top: 12px; }
+    .sumer-divider { height: 1px; background: #26221B; margin: 16px 0 14px; }
+    .sumer-sec-lbl { text-align: right; font-size: 12px; font-weight: 800; color: #9A9AA4; margin-bottom: 10px; }
+    .sumer-contact-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px;
+      background: #17171D; border: 1px solid #2A2620; border-radius: 14px;
+      text-decoration: none; text-align: right; transition: border-color 0.15s, transform 0.12s;
+    }
+    .sumer-contact-row:hover { border-color: #C8A96A; }
+    .sumer-contact-row:active { transform: scale(0.985); }
+    .sumer-ico-box {
+      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sumer-ico-gold { background: #1F1B14; border: 1px solid #3A3120; color: #C8A96A; }
+    .sumer-ico-wa { background: #10251D; border: 1px solid #1D4A38; color: #34D399; }
+    .sumer-ver { font-size: 11px; color: #7A7A86; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -396,9 +458,56 @@
           <div id="socialLinksBox" class="social-row"></div>
         </div>
       </div>
-      <div class="copyright">جميع الحقوق محفوظة &copy; <span id="yrNow"></span> صالون حلاقة فلاح الحسن</div>
+      <div class="copyright" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <span>جميع الحقوق محفوظة &copy; <span id="yrNow"></span> صالون حلاقة فلاح الحسن</span>
+        <button type="button" onclick="openSumerModal()" style="background:#121216;border:1px solid #2E281C;border-radius:99px;padding:6px 14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;color:#C8A96A;font-size:12px;font-weight:800;">
+          <img src="./assets/sumer-avatar.png" alt="SUMER" style="width:20px;height:20px;border-radius:50%;border:1px solid #C8A96A;object-fit:cover;" />
+          <span>تطوير سومر للبرمجيات • معلومات المطور</span>
+        </button>
+      </div>
     </div>
   </footer>
+
+  <!-- SUMER Developer Info BottomSheet -->
+  <div id="sumerModal" class="sumer-sheet-bg" onclick="if(event.target===this) closeSumerModal()">
+    <div class="sumer-sheet">
+      <div class="sumer-handle"></div>
+      <div class="sumer-avatar-ring">
+        <img src="./assets/sumer-avatar.png" alt="سومر للبرمجيات" />
+      </div>
+      <div class="sumer-title">سومر | للبرمجيات</div>
+      <div class="sumer-badge">SUMER SOFTWARE</div>
+      <div class="sumer-bio">من إرث سومر، إلى تقنيات المستقبل.<br/>تطوير تطبيقات الأندرويد والأنظمة الذكية بأعلى دقة وأمان.</div>
+      <div class="sumer-divider"></div>
+      <div class="sumer-sec-lbl">التواصل مع المطور</div>
+
+      <a class="sumer-contact-row" href="https://instagram.com/sumer_dev" target="_blank" rel="noopener">
+        <div class="sumer-ico-box sumer-ico-gold">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:#FFFFFF;">إنستغرام</div>
+          <div style="font-size:12.5px;color:#C8A96A;direction:ltr;text-align:right;margin-top:2px;">@sumer_dev</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9AA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+
+      <a class="sumer-contact-row" href="https://wa.me/9647861008872?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%D9%85%20%D8%B9%D8%A8%D8%B1%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%AD%D9%84%D8%A7%D9%82%D8%A9%20%D9%81%D9%84%D8%A7%D8%AD%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82." target="_blank" rel="noopener">
+        <div class="sumer-ico-box sumer-ico-wa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.17c-.25.7-1.43 1.33-1.98 1.41-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.28-5.06-4.48-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .39 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.91 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.08.13.08.77-.17 1.46z"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:#FFFFFF;">واتساب</div>
+          <div style="font-size:13px;font-weight:800;color:#34D399;direction:ltr;text-align:right;margin-top:2px;">0786 100 8872</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9AA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+
+      <button type="button" class="btn btn-outline btn-sm btn-full" style="margin-top:6px;" onclick="closeSumerModal()">إغلاق</button>
+      <div class="sumer-ver">إصدار المنصة 4.4 • تطوير سومر للبرمجيات</div>
+    </div>
+  </div>
+
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -529,6 +638,8 @@
         </div>
       `).join('');
     }
+    function openSumerModal() { const m = document.getElementById('sumerModal'); if (m) m.classList.add('open'); }
+    function closeSumerModal() { const m = document.getElementById('sumerModal'); if (m) m.classList.remove('open'); }
     function pickCategory(c) { selectedCategory = c; renderServices(); }
   </script>
 </body>
