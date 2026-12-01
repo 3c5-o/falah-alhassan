@@ -1,0 +1,27 @@
+{
+  "name": "إدارة حلاقة فلاح الحسن",
+  "short_name": "إدارة فلاح",
+  "description": "لوحة إدارة صالون حلاقة فلاح الحسن — إدارة الحجوزات، الزبائن، الديون، والورديات.",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#061123",
+  "theme_color": "#061123",
+  "icons": [
+    {
+      "src": "./assets/admin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/admin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

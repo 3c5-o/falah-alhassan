@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>إدارة حلاقة فلاح الحسن — لوحة التحكم</title>
+  <meta name="theme-color" content="#061123" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="إدارة فلاح" />
+  <link rel="manifest" href="./admin-manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/admin-icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/admin-icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- OneSignal Web Push SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #061123;
+      --surface: #111C30;
+      --elevated: #182742;
+      --border: #243757;
+      --gold: #E2B96F;
+      --gold-deep: #B89048;
+      --gold-soft: #2A241A;
+      --emerald: #22C58B;
+      --emerald-soft: #0F2B25;
+      --danger: #EF5350;
+      --danger-soft: #2E1721;
+      --wa: #25D366;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --on-accent: #061123;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      min-height: 100vh; overflow-x: hidden;
+    }
+
+    /* Login Gate */
+    #loginGate {
+      position: fixed; inset: 0; z-index: 150; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 22px; overflow-y: auto;
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: var(--surface);
+      border: 1.2px solid var(--gold); border-radius: 24px; padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .login-logo {
+      width: 88px; height: 88px; border-radius: 24px; border: 1.5px solid var(--gold);
+      object-fit: cover; display: block; margin: 0 auto;
+    }
+    .login-badge {
+      display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px;
+      background: var(--emerald-soft); border: 1px solid var(--emerald); color: var(--emerald);
+      font-size: 11px; font-weight: 800;
+    }
+
+    /* App Shell */
+    #adminShell { display: none; max-width: 560px; margin: 0 auto; padding-bottom: 90px; min-height: 100vh; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(6,17,35,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .top-brand { display: flex; align-items: center; gap: 10px; }
+    .top-logo { width: 42px; height: 42px; border-radius: 13px; border: 1.2px solid var(--gold); object-fit: cover; }
+    .top-title { font-size: 16px; font-weight: 900; color: var(--gold); line-height: 1.15; }
+    .top-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--emerald); margin-top: 2px; }
+    .top-status.full { color: var(--gold); }
+    .top-status.closed { color: var(--danger); }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--elevated); border: 1px solid var(--border); color: var(--gold);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .icon-btn:hover { border-color: var(--gold); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.emerald { background: var(--emerald-soft); border-color: rgba(34,197,139,0.5); color: var(--emerald); }
+    .icon-btn.danger { background: var(--danger-soft); border-color: rgba(239,83,80,0.45); color: var(--danger); }
+
+    .tab-view { display: none; padding: 14px 16px 20px; }
+    .tab-view.active { display: block; }
+
+    /* Cards & Typography */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 13px; }
+    .card.gold { border-color: rgba(226,185,111,0.55); }
+    .card.danger { border-color: rgba(239,83,80,0.45); }
+    .sec-title { font-size: 14.5px; font-weight: 900; color: var(--gold); margin: 6px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub-muted { font-size: 12px; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      height: 44px; padding: 0 16px; border-radius: 12px; border: none; font-family: inherit;
+      font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 7px; text-decoration: none;
+      white-space: nowrap; transition: transform 0.12s, filter 0.15s, opacity 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn:active:not(:disabled) { transform: scale(0.975); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn-gold { background: linear-gradient(135deg, #EDD097, var(--gold), var(--gold-deep)); color: var(--on-accent); }
+    .btn-emerald { background: var(--emerald); color: var(--on-accent); }
+    .btn-wa { background: var(--wa); color: var(--on-accent); }
+    .btn-outline { background: var(--elevated); border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .btn-gold-soft { background: var(--gold-soft); border: 1px solid var(--gold); color: var(--gold); }
+    .btn-emerald-soft { background: var(--emerald-soft); border: 1px solid var(--emerald); color: var(--emerald); }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-danger-soft { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); }
+    .btn-full { width: 100%; }
+    .btn-sm { height: 36px; padding: 0 12px; font-size: 11.5px; border-radius: 10px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-row .btn { flex: 1; }
+
+    /* Inputs */
+    .label { display: block; font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 11px; }
+    .input, select.input, textarea.input {
+      width: 100%; min-height: 44px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 13px; color: var(--text); font-family: inherit;
+      font-size: 13px; margin-top: 5px; outline: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    textarea.input { min-height: 82px; resize: vertical; }
+
+    /* KPIs & 8-Tile Executive Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 13px; }
+    .kpi-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; text-align: center;
+    }
+    .kpi-box b { display: block; font-size: 20px; font-weight: 900; color: var(--gold); }
+    .kpi-box.emerald b { color: var(--emerald); }
+    .kpi-box.danger b { color: var(--danger); }
+    .kpi-box span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+    .tiles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tile-btn {
+      position: relative; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px 12px; text-align: right; cursor: pointer;
+      font-family: inherit; display: flex; flex-direction: column; gap: 7px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .tile-btn:hover { border-color: var(--gold); }
+    .tile-btn:active { transform: scale(0.98); }
+    .tile-ico {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--gold-soft); border: 1px solid rgba(226,185,111,0.35);
+      color: var(--gold); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tile-ico.emerald { background: var(--emerald-soft); border-color: rgba(34,197,139,0.4); color: var(--emerald); }
+    .tile-ico.danger { background: var(--danger-soft); border-color: rgba(239,83,80,0.4); color: var(--danger); }
+    .tile-title { font-size: 13.5px; font-weight: 900; color: var(--text); }
+    .tile-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .tile-badge {
+      position: absolute; top: 10px; left: 10px; min-width: 22px; height: 22px;
+      border-radius: 99px; background: var(--danger); color: #fff;
+      font-size: 11px; font-weight: 900; display: none; align-items: center; justify-content: center; padding: 0 6px;
+    }
+
+    /* Status Switcher */
+    .status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .st-opt {
+      height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--elevated); color: var(--muted); font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .st-opt.active-open { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+    .st-opt.active-full { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+    .st-opt.active-closed { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    /* Filter Chips & Pills */
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+      background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
+      white-space: nowrap; cursor: pointer; font-family: inherit;
+    }
+    .chip.active { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
+
+    .pill {
+      padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
+      border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold);
+    }
+    .pill.ok { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .pill.bad { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    /* Booking & Client Tickets */
+    .ticket { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 11px; }
+    .ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ticket-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+    .ticket-note { font-size: 12px; color: var(--gold); background: rgba(226,185,111,0.08); border-radius: 9px; padding: 6px 10px; margin-top: 7px; }
+
+    /* Switch Row */
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+    .switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 560px; height: 68px;
+      background: rgba(11,22,42,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+    }
+    .nav-btn {
+      position: relative; background: none; border: none; color: var(--muted);
+      font-family: inherit; font-size: 11px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .nav-dot {
+      position: absolute; top: 8px; left: 50%; transform: translateX(8px);
+      min-width: 18px; height: 18px; border-radius: 99px; background: var(--danger);
+      color: #fff; font-size: 10px; font-weight: 900; display: none;
+      align-items: center; justify-content: center; padding: 0 4px;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,8,20,0.84); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 120;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
+      background: var(--surface); border: 1.2px solid var(--gold); border-radius: 22px; padding: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--elevated); border: 1px solid var(--gold); color: #fff;
+      padding: 10px 18px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+      z-index: 200; display: none; max-width: 92%; text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+
+    /* SUMER Developer Card & Sheet */
+    .sumer-card {
+      width: 100%; margin-top: 14px; padding: 12px 14px;
+      background: #121216; border: 1px solid #2E281C; border-radius: 16px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      text-align: right; font-family: inherit; transition: border-color 0.15s;
+    }
+    .sumer-card:hover { border-color: #C8A96A; }
+    .sumer-mini-ring {
+      width: 44px; height: 44px; border-radius: 50%; padding: 2px; flex-shrink: 0;
+      background: #0A0A0C; border: 1.5px solid #C8A96A; overflow: hidden;
+    }
+    .sumer-mini-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .sumer-sheet-bg {
+      position: fixed; inset: 0; background: rgba(2,6,16,0.84); backdrop-filter: blur(7px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 160;
+    }
+    .sumer-sheet-bg.open { display: flex; }
+    .sumer-sheet {
+      width: 100%; max-width: 460px; background: #0E0E12;
+      border: 1px solid #2E281C; border-bottom: none; border-radius: 26px 26px 0 0;
+      padding: 14px 22px 28px; text-align: center;
+    }
+    .sumer-handle { width: 44px; height: 4px; background: #3A3630; border-radius: 99px; margin: 0 auto 18px; }
+    .sumer-avatar-ring {
+      width: 96px; height: 96px; border-radius: 50%; padding: 3px; margin: 0 auto;
+      background: #0A0A0C; border: 2px solid #C8A96A; overflow: hidden;
+    }
+    .sumer-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .sumer-badge {
+      display: inline-block; margin-top: 6px; padding: 4px 14px; border-radius: 99px;
+      background: #1E1A13; border: 1px solid #4A3E26; color: #C8A96A;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+    }
+    .sumer-contact-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px;
+      background: #17171D; border: 1px solid #2A2620; border-radius: 14px;
+      text-decoration: none; text-align: right;
+    }
+    .sumer-contact-row:hover { border-color: #C8A96A; }
+    .sumer-ico-box { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .sumer-ico-gold { background: #1F1B14; border: 1px solid #3A3120; color: #C8A96A; }
+    .sumer-ico-wa { background: #10251D; border: 1px solid #1D4A38; color: #34D399; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ADMIN LOGIN GATE ==================== -->
+  <div id="loginGate">
+    <div class="login-card">
+      <div style="text-align:center;">
+        <img src="./assets/admin-icon-192.png" alt="إدارة فلاح الحسن" class="login-logo" />
+        <h1 style="font-size:20px;font-weight:900;color:var(--gold);margin-top:12px;">إدارة حلاقة فلاح الحسن</h1>
+        <span class="login-badge">لوحة التحكم المحمية</span>
+        <p class="sub-muted" style="margin-top:8px;">سجّل الدخول بنفس اسم المستخدم وكلمة المرور المحفوظة في Firebase</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleAdminLogin(event)" style="margin-top:16px;">
+        <label class="label" for="loginUser">اسم المستخدم</label>
+        <input id="loginUser" class="input" type="text" autocomplete="username" placeholder="falah.alhassan" style="direction:ltr;text-align:right;" required />
+
+        <label class="label" for="loginPass">كلمة المرور</label>
+        <div style="position:relative;">
+          <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="••••••••" style="direction:ltr;text-align:right;padding-left:56px;" required />
+          <button type="button" id="btnToggleLoginPass" onclick="toggleLoginPass()" style="position:absolute;left:10px;top:50%;transform:translateY(-38%);background:none;border:none;color:var(--emerald);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">إظهار</button>
+        </div>
+
+        <label class="switch-row" style="margin-top:10px;cursor:pointer;">
+          <span style="font-size:12.5px;color:var(--muted);font-weight:700;">تذكر تسجيل الدخول على هذا الجهاز</span>
+          <input id="chkRemember" type="checkbox" checked />
+        </label>
+
+        <div id="loginErr" style="display:none;margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger);font-size:12px;font-weight:800;text-align:center;"></div>
+
+        <button type="submit" id="btnLoginSubmit" class="btn btn-gold btn-full" style="margin-top:14px;">دخول إلى لوحة الإدارة</button>
+      </form>
+    </div>
+
+    <div style="margin-top:20px;text-align:center;">
+      <div style="font-size:11px;color:#8A8A96;">تطوير سومر للبرمجيات</div>
+      <div style="font-size:10px;color:#C8A96A;font-weight:800;letter-spacing:0.2em;margin-top:2px;">SUMER</div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN DASHBOARD SHELL ==================== -->
+  <div id="adminShell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="top-brand">
+        <img src="./assets/admin-icon-192.png" alt="FH Admin" class="top-logo" />
+        <div>
+          <div class="top-title">إدارة فلاح الحسن</div>
+          <div id="topStatusRow" class="top-status">
+            <span id="topStatusText">مفتوح الآن</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btnAdminPush" class="icon-btn emerald" title="تفعيل إشعارات الحجز الجديد" onclick="enableAdminWebPush()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button type="button" id="btnInstallAdmin" class="icon-btn" title="تثبيت لوحة الإدارة" onclick="handleInstallAdmin()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="icon-btn danger" title="تسجيل الخروج" onclick="openModal('logoutModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-view active">
+      <!-- Shop Live Status Card -->
+      <div class="card gold">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:14px;font-weight:900;color:var(--gold);">حالة الصالون المباشرة</div>
+          <span id="homeStatusPill" class="pill ok">مفتوح الآن</span>
+        </div>
+        <div class="status-row">
+          <button type="button" id="stBtnOpen" class="st-opt" onclick="changeShopStatus('open')">مفتوح الآن</button>
+          <button type="button" id="stBtnFull" class="st-opt" onclick="changeShopStatus('full_today')">مكتمل اليوم</button>
+          <button type="button" id="stBtnClosed" class="st-opt" onclick="openCloseShopModal()">مغلق مؤقتاً</button>
+        </div>
+      </div>
+
+      <!-- 4 Live KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <b id="kpiPending">0</b>
+          <span>حجوزات بانتظار التنفيذ</span>
+        </div>
+        <div class="kpi-box emerald">
+          <b id="kpiDone">0</b>
+          <span>حلاقات مكتملة</span>
+        </div>
+        <div class="kpi-box">
+          <b id="kpiRevenue">0 د.ع</b>
+          <span>إجمالي الإيرادات</span>
+        </div>
+        <div class="kpi-box danger">
+          <b id="kpiDebts">0 د.ع</b>
+          <span>إجمالي الديون الآجلة</span>
+        </div>
+      </div>
+
+      <!-- 8-Tile Executive Grid -->
+      <div class="sec-title"><span>الشبكة الإدارية السريعة</span></div>
+      <div class="tiles-grid">
+        <button type="button" class="tile-btn" onclick="switchTab('bookings')">
+          <span id="tilePendingBadge" class="tile-badge">0</span>
+          <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="tile-title">إدارة الحجوزات</div>
+          <div class="tile-sub">نداء الزبون، الإتمام، والإلغاء</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="openWalkinModal()">
+          <div class="tile-ico emerald"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          <div class="tile-title">حجز حضوري سريع</div>
+          <div class="tile-sub">إضافة زبون داخل المحل</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="switchTab('clients')">
+          <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div class="tile-title">الزبائن والديون</div>
+          <div class="tile-sub">تسديد، تذكير، خصم، وفك قفل</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="jumpToSetting('secBroadcast')">
+          <div class="tile-ico emerald"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div class="tile-title">إشعار جماعي</div>
+          <div class="tile-sub">إرسال تنبيه لكل الزبائن</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="jumpToSetting('secShifts')">
+          <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="tile-title">الورديات والدوام</div>
+          <div class="tile-sub">الصباحي، المسائي، والفاصل</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="jumpToSetting('secServices')">
+          <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></div>
+          <div class="tile-title">الخدمات والإضافات</div>
+          <div class="tile-sub">إضافة وتعديل الأسعار</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="jumpToSetting('secWebsite')">
+          <div class="tile-ico emerald"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div class="tile-title">التحكم بالموقع</div>
+          <div class="tile-sub">رابط APK، العنوان، والروابط</div>
+        </button>
+
+        <button type="button" class="tile-btn" onclick="jumpToSetting('secSecurity')">
+          <div class="tile-ico danger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div class="tile-title">الأمان والتصفير</div>
+          <div class="tile-sub">تغيير الدخول وتصفير النظام</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BOOKINGS ==================== -->
+    <section id="tab-bookings" class="tab-view">
+      <div class="sec-title">
+        <span>إدارة الحجوزات</span>
+        <button type="button" class="btn btn-gold btn-sm" onclick="openWalkinModal()">+ حجز حضوري</button>
+      </div>
+      <div class="chips">
+        <button type="button" id="bfConfirmed" class="chip active" onclick="setBookingFilter('confirmed')">قيد الانتظار</button>
+        <button type="button" id="bfDone" class="chip" onclick="setBookingFilter('done')">مكتمل</button>
+        <button type="button" id="bfCancelled" class="chip" onclick="setBookingFilter('cancelled')">ملغى</button>
+        <button type="button" id="bfAll" class="chip" onclick="setBookingFilter('all')">الكل</button>
+      </div>
+      <input id="bkSearch" class="input" placeholder="بحث بالاسم، الرقم، أو كود الحجز..." oninput="renderBookings()" style="margin-bottom:12px;" />
+      <div id="bookingsList"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CLIENTS & DEBTS ==================== -->
+    <section id="tab-clients" class="tab-view">
+      <div class="sec-title">
+        <span>الزبائن والديون الآجلة</span>
+        <button type="button" class="btn btn-gold-soft btn-sm" onclick="sendBulkDebtReminders()">تذكير جماعي للديون</button>
+      </div>
+      <div class="chips">
+        <button type="button" id="cfAll" class="chip active" onclick="setClientFilter('all')">جميع الزبائن</button>
+        <button type="button" id="cfDebt" class="chip" onclick="setClientFilter('debt')">أصحاب الديون فقط</button>
+      </div>
+      <input id="clSearch" class="input" placeholder="بحث باسم الزبون أو رقم هاتفه..." oninput="renderClients()" style="margin-bottom:12px;" />
+      <div id="clientsList"></div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS ==================== -->
+    <section id="tab-settings" class="tab-view">
+      <!-- Broadcast Notification -->
+      <div id="secBroadcast" class="card gold">
+        <div class="sec-title" style="margin-top:0;"><span>إرسال إشعار جماعي لجميع الزبائن</span></div>
+        <input id="bcTitle" class="input" placeholder="عنوان الإشعار (مثال: عرض نهاية الأسبوع)" />
+        <textarea id="bcBody" class="input" placeholder="اكتب نص الإشعار هنا..."></textarea>
+        <button type="button" id="btnSendBroadcast" class="btn btn-gold btn-full" style="margin-top:10px;" onclick="sendBroadcast()">إرسال الإشعار للجميع الآن</button>
+      </div>
+
+      <!-- Shifts & Shop Settings -->
+      <div id="secShifts" class="card">
+        <div class="sec-title" style="margin-top:0;"><span>أوقات الدوام والورديات والدفع</span></div>
+        <label class="switch-row">
+          <span style="font-size:13px;font-weight:800;">تفعيل الوردية الصباحية</span>
+          <input id="swMorning" type="checkbox" checked onchange="toggleShiftInputs()" />
+        </label>
+        <div id="boxMorningTimes" class="grid-2">
+          <div><label class="label">بداية الصباحي</label><input id="inMorningStart" class="input" type="time" value="09:00" /></div>
+          <div><label class="label">نهاية الصباحي</label><input id="inMorningEnd" class="input" type="time" value="13:30" /></div>
+        </div>
+
+        <label class="switch-row" style="margin-top:10px;">
+          <span style="font-size:13px;font-weight:800;">تفعيل الوردية المسائية</span>
+          <input id="swEvening" type="checkbox" checked onchange="toggleShiftInputs()" />
+        </label>
+        <div id="boxEveningTimes" class="grid-2">
+          <div><label class="label">بداية المسائي</label><input id="inEveningStart" class="input" type="time" value="16:00" /></div>
+          <div><label class="label">نهاية المسائي</label><input id="inEveningEnd" class="input" type="time" value="23:00" /></div>
+        </div>
+
+        <label class="label">الفاصل الزمني بين المواعيد</label>
+        <div class="grid-2" style="margin-top:6px;">
+          <button type="button" id="btnInt30" class="st-opt active-open" onclick="pickInterval(30)">كل 30 دقيقة</button>
+          <button type="button" id="btnInt60" class="st-opt" onclick="pickInterval(60)">كل 60 دقيقة</button>
+        </div>
+
+        <label class="label">رقم واتساب المحل</label>
+        <input id="inShopWa" class="input" style="direction:ltr;text-align:right;" placeholder="07XXXXXXXXX" />
+
+        <label class="label">رقم بطاقة الماستر كارد</label>
+        <input id="inMasterNum" class="input" style="direction:ltr;text-align:right;" placeholder="5293 XXXX XXXX XXXX" />
+
+        <label class="label">اسم صاحب بطاقة الماستر</label>
+        <input id="inMasterOwner" class="input" placeholder="فلاح الحسن" />
+
+        <label class="label">عنوان العرض المميز (اختياري)</label>
+        <input id="inOfferTitle" class="input" placeholder="مثال: بكج العريس الملكي" />
+
+        <label class="label">وصف العرض المميز</label>
+        <input id="inOfferSub" class="input" placeholder="تفاصيل العرض..." />
+
+        <button type="button" class="btn btn-emerald btn-full" style="margin-top:14px;" onclick="saveShopAndShiftSettings()">حفظ أوقات الدوام والإعدادات</button>
+      </div>
+
+      <!-- Services & Addons -->
+      <div id="secServices" class="card">
+        <div class="sec-title" style="margin-top:0;">
+          <span>الخدمات الرئيسية</span>
+          <button type="button" class="btn btn-gold-soft btn-sm" onclick="openServiceModal(null)">+ إضافة خدمة</button>
+        </div>
+        <div id="adminServicesList"></div>
+
+        <div class="sec-title" style="margin-top:16px;">
+          <span>الإضافات السريعة</span>
+          <button type="button" class="btn btn-emerald-soft btn-sm" onclick="openAddonModal(null)">+ إضافة</button>
+        </div>
+        <div id="adminAddonsList"></div>
+      </div>
+
+      <!-- Website Control -->
+      <div id="secWebsite" class="card">
+        <div class="sec-title" style="margin-top:0;"><span>التحكم بالموقع الإلكتروني والتطبيق</span></div>
+        <label class="label">رابط تحميل APK الأندرويد</label>
+        <input id="inApkUrl" class="input" style="direction:ltr;text-align:right;" placeholder="https://..." />
+        <label class="label">رقم إصدار التطبيق بالموقع</label>
+        <input id="inAppVer" class="input" style="direction:ltr;text-align:right;" placeholder="v6.2.3" />
+        <label class="label">العنوان الكامل للمحل</label>
+        <input id="inAddress" class="input" placeholder="العراق — ..." />
+        <label class="label">رابط خرائط Google</label>
+        <input id="inMapsUrl" class="input" style="direction:ltr;text-align:right;" placeholder="https://maps.google.com/..." />
+        <label class="label">إنستغرام الصالون</label>
+        <input id="inInsta" class="input" style="direction:ltr;text-align:right;" placeholder="https://instagram.com/..." />
+        <label class="label">تيك توك الصالون</label>
+        <input id="inTiktok" class="input" style="direction:ltr;text-align:right;" placeholder="https://tiktok.com/..." />
+        <label class="label">فيسبوك الصالون</label>
+        <input id="inFb" class="input" style="direction:ltr;text-align:right;" placeholder="https://facebook.com/..." />
+        <label class="label">نبذة الصالون في الموقع</label>
+        <textarea id="inAbout" class="input" placeholder="نبذة مختصرة..."></textarea>
+        <button type="button" class="btn btn-gold btn-full" style="margin-top:12px;" onclick="saveWebsiteSettings()">حفظ إعدادات الموقع</button>
+      </div>
+
+      <!-- Security & Developer Reset -->
+      <div id="secSecurity" class="card danger">
+        <div class="sec-title" style="margin-top:0;color:var(--danger);"><span>الأمان وتصفير النظام</span></div>
+        <p class="sub-muted">تغيير اسم المستخدم وكلمة المرور يتزامن تلقائياً مع تطبيق الإدارة الأندرويد.</p>
+        <button type="button" class="btn btn-gold-soft btn-full" style="margin-top:10px;" onclick="openModal('credsModal')">تغيير اسم المستخدم وكلمة المرور</button>
+
+        <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--danger);margin-bottom:8px;">أدوات التصفير (محمية بكتابة كلمة «تصفير»)</div>
+        <button type="button" class="btn btn-gold-soft btn-full btn-sm" style="margin-bottom:8px;" onclick="openResetModal('points_debts')">تصفير النقاط والديون والحجوزات (مع بقاء الحسابات والإدارة)</button>
+        <button type="button" class="btn btn-danger-soft btn-full btn-sm" style="margin-bottom:8px;" onclick="openResetModal('data_only')">تصفير الحسابات والحجوزات والديون (مع بقاء الخدمات والإدارة)</button>
+        <button type="button" class="btn btn-danger btn-full btn-sm" onclick="openResetModal('full')">تصفير شامل لكل شيء (بما في ذلك الخدمات والإضافات)</button>
+      </div>
+
+      <!-- SUMER Developer Info Card -->
+      <button type="button" class="sumer-card" onclick="openSumerModal()">
+        <div class="sumer-mini-ring"><img src="./assets/sumer-avatar.png" alt="سومر للبرمجيات" /></div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:#FFFFFF;">معلومات المطور</div>
+          <div style="font-size:11.5px;color:#C8A96A;margin-top:2px;">سومر | للبرمجيات • SUMER</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9AA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-bookings" onclick="switchTab('bookings')">
+        <span id="navPendingDot" class="nav-dot">0</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>الحجوزات</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-clients" onclick="switchTab('clients')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>الزبائن</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Turn Alert Modal -->
+  <div id="turnModal" class="modal-bg" onclick="if(event.target===this) closeModal('turnModal')">
+    <div class="modal-card">
+      <h3 id="turnModalTitle" style="font-size:16px;font-weight:900;color:var(--gold);">نداء الزبون</h3>
+      <p class="sub-muted" style="margin-top:4px;">اختر الرسالة لإرسالها فوراً كإشعار للزبون على الأندرويد والويب:</p>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px;">
+        <button type="button" class="btn btn-gold btn-full" onclick="sendTurnChoice(0)">اقترب موعدك — يمكنك المجيء للمحل الآن</button>
+        <button type="button" class="btn btn-emerald btn-full" onclick="sendTurnChoice(1)">دورك الآن — الكرسي جاهز بانتظارك</button>
+        <button type="button" class="btn btn-gold-soft btn-full" onclick="sendTurnChoice(2)">تذكير بموعدك اليوم</button>
+        <button type="button" class="btn btn-outline btn-full" onclick="closeModal('turnModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Walk-in Booking Modal -->
+  <div id="walkinModal" class="modal-bg" onclick="if(event.target===this) closeModal('walkinModal')">
+    <div class="modal-card">
+      <h3 style="font-size:16px;font-weight:900;color:var(--gold);">إضافة حجز حضوري (Walk-in)</h3>
+      <label class="label">اسم الزبون</label>
+      <input id="wiName" class="input" placeholder="مثال: أحمد علي" />
+      <label class="label">رقم الهاتف (اختياري)</label>
+      <input id="wiPhone" class="input" style="direction:ltr;text-align:right;" placeholder="07XXXXXXXXX" />
+      <label class="label">الخدمة</label>
+      <select id="wiService" class="input"></select>
+      <label class="label">الوقت</label>
+      <input id="wiSlot" class="input" placeholder="مثال: 5:00 عصراً" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('walkinModal')">إلغاء</button>
+        <button type="button" class="btn btn-gold" onclick="submitWalkin()">حفظ الحجز</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Close Shop Modal -->
+  <div id="closeShopModal" class="modal-bg" onclick="if(event.target===this) closeModal('closeShopModal')">
+    <div class="modal-card">
+      <h3 style="font-size:16px;font-weight:900;color:var(--danger);">إغلاق الصالون مؤقتاً</h3>
+      <label class="label">رسالة الإغلاق التي تظهر للزبائن</label>
+      <input id="inCloseMsg" class="input" placeholder="مثال: المحل مغلق اليوم وسنعود غداً بإذن الله" />
+      <label class="switch-row" style="margin-top:10px;">
+        <span style="font-size:12.5px;color:var(--text);font-weight:700;">إلغاء الحجوزات المعلقة وإشعار أصحابها تلقائياً</span>
+        <input id="chkCancelOnClose" type="checkbox" checked />
+      </label>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('closeShopModal')">تراجع</button>
+        <button type="button" class="btn btn-danger" onclick="confirmCloseShop()">تأكيد الإغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debt Action Modal -->
+  <div id="debtModal" class="modal-bg" onclick="if(event.target===this) closeModal('debtModal')">
+    <div class="modal-card">
+      <h3 id="debtModalTitle" style="font-size:16px;font-weight:900;color:var(--gold);">إدارة الدين الآجل</h3>
+      <div id="debtModalSub" class="sub-muted" style="margin-top:4px;"></div>
+      <label class="label">المبلغ (د.ع)</label>
+      <input id="inDebtAmount" class="input" type="number" min="500" step="500" placeholder="10000" style="direction:ltr;text-align:right;" />
+      <label class="label">ملاحظة / وصف الحركة</label>
+      <input id="inDebtDesc" class="input" placeholder="مثال: تسديد نقدي في المحل" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-emerald" onclick="applyDebtChange('pay')">تسديد (خصم من الدين)</button>
+        <button type="button" class="btn btn-danger-soft" onclick="applyDebtChange('charge')">إضافة دين</button>
+      </div>
+      <button type="button" class="btn btn-outline btn-full btn-sm" style="margin-top:8px;" onclick="closeModal('debtModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Service Modal -->
+  <div id="serviceModal" class="modal-bg" onclick="if(event.target===this) closeModal('serviceModal')">
+    <div class="modal-card">
+      <h3 id="srvModalTitle" style="font-size:16px;font-weight:900;color:var(--gold);">إضافة خدمة</h3>
+      <label class="label">اسم الخدمة</label>
+      <input id="inSrvName" class="input" placeholder="مثال: حلاقة شعر + تحديد لحية" />
+      <label class="label">التصنيف</label>
+      <input id="inSrvCat" class="input" placeholder="الشعر" value="الشعر" />
+      <div class="grid-2">
+        <div><label class="label">السعر (د.ع)</label><input id="inSrvPrice" class="input" type="number" placeholder="10000" style="direction:ltr;" /></div>
+        <div><label class="label">المدة (دقيقة)</label><input id="inSrvDur" class="input" type="number" placeholder="30" value="30" style="direction:ltr;" /></div>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('serviceModal')">إلغاء</button>
+        <button type="button" class="btn btn-gold" onclick="saveService()">حفظ الخدمة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Addon Modal -->
+  <div id="addonModal" class="modal-bg" onclick="if(event.target===this) closeModal('addonModal')">
+    <div class="modal-card">
+      <h3 id="addonModalTitle" style="font-size:16px;font-weight:900;color:var(--gold);">إضافة سريعة</h3>
+      <label class="label">اسم الإضافة</label>
+      <input id="inAddonName" class="input" placeholder="مثال: تنظيف بشرة بالبخار" />
+      <label class="label">السعر الإضافي (د.ع)</label>
+      <input id="inAddonPrice" class="input" type="number" placeholder="3000" style="direction:ltr;" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addonModal')">إلغاء</button>
+        <button type="button" class="btn btn-emerald" onclick="saveAddon()">حفظ الإضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Admin Credentials Modal -->
+  <div id="credsModal" class="modal-bg" onclick="if(event.target===this) closeModal('credsModal')">
+    <div class="modal-card">
+      <h3 style="font-size:16px;font-weight:900;color:var(--gold);">تغيير بيانات دخول الإدارة</h3>
+      <p class="sub-muted" style="margin-top:4px;">سيتم التحديث مباشرة في Firebase لنسخة الويب والأندرويد معاً.</p>
+      <label class="label">اسم المستخدم الجديد</label>
+      <input id="inNewAdminUser" class="input" style="direction:ltr;text-align:right;" placeholder="falah.alhassan" />
+      <label class="label">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+      <input id="inNewAdminPass" class="input" type="text" style="direction:ltr;text-align:right;" placeholder="••••••••" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('credsModal')">إلغاء</button>
+        <button type="button" class="btn btn-gold" onclick="saveAdminCreds()">حفظ ومزامنة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-bg" onclick="if(event.target===this) closeModal('resetModal')">
+    <div class="modal-card">
+      <h3 id="resetModalTitle" style="font-size:16px;font-weight:900;color:var(--danger);">تأكيد التصفير</h3>
+      <p id="resetModalDesc" class="sub-muted" style="margin-top:6px;line-height:1.65;"></p>
+      <label class="label" style="color:var(--danger);">للتأكيد اكتب كلمة: تصفير</label>
+      <input id="inResetConfirm" class="input" placeholder="تصفير" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('resetModal')">إلغاء</button>
+        <button type="button" id="btnExecReset" class="btn btn-danger" onclick="executeReset()">تنفيذ التصفير الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Modal -->
+  <div id="logoutModal" class="modal-bg" onclick="if(event.target===this) closeModal('logoutModal')">
+    <div class="modal-card" style="text-align:center;">
+      <h3 style="font-size:16px;font-weight:900;">تسجيل الخروج من الإدارة</h3>
+      <p class="sub-muted" style="margin-top:6px;">ستحتاج لإدخال اسم المستخدم وكلمة المرور عند العودة.</p>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('logoutModal')">تراجع</button>
+        <button type="button" class="btn btn-danger" onclick="confirmLogout()">نعم، خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMER Developer Sheet -->
+  <div id="sumerModal" class="sumer-sheet-bg" onclick="if(event.target===this) closeSumerModal()">
+    <div class="sumer-sheet">
+      <div class="sumer-handle"></div>
+      <div class="sumer-avatar-ring"><img src="./assets/sumer-avatar.png" alt="سومر للبرمجيات" /></div>
+      <div style="font-size:20px;font-weight:900;color:#fff;margin-top:14px;">سومر | للبرمجيات</div>
+      <div class="sumer-badge">SUMER SOFTWARE</div>
+      <div style="font-size:13px;color:#B8B8C2;line-height:1.75;margin-top:12px;">من إرث سومر، إلى تقنيات المستقبل.<br/>تطوير تطبيقات الأندرويد والأنظمة الذكية بأعلى دقة وأمان.</div>
+      <div style="height:1px;background:#26221B;margin:16px 0 14px;"></div>
+      <div style="text-align:right;font-size:12px;font-weight:800;color:#9A9AA4;margin-bottom:10px;">التواصل مع المطور</div>
+
+      <a class="sumer-contact-row" href="https://instagram.com/sumer_dev" target="_blank" rel="noopener">
+        <div class="sumer-ico-box sumer-ico-gold">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:#fff;">إنستغرام</div>
+          <div style="font-size:12.5px;color:#C8A96A;direction:ltr;text-align:right;margin-top:2px;">@sumer_dev</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9AA4" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+
+      <a class="sumer-contact-row" href="https://wa.me/9647861008872?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%D9%85%20%D8%B9%D8%A8%D8%B1%20%D9%84%D9%88%D8%AD%D8%A9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%AD%D9%84%D8%A7%D9%82%D8%A9%20%D9%81%D9%84%D8%A7%D8%AD%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86." target="_blank" rel="noopener">
+        <div class="sumer-ico-box sumer-ico-wa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.17c-.25.7-1.43 1.33-1.98 1.41-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.28-5.06-4.48-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .39 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.91 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.08.13.08.77-.17 1.46z"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:#fff;">واتساب</div>
+          <div style="font-size:13px;font-weight:800;color:#34D399;direction:ltr;text-align:right;margin-top:2px;">0786 100 8872</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9AA4" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+
+      <button type="button" class="btn btn-outline btn-sm btn-full" style="margin-top:6px;" onclick="closeSumerModal()">إغلاق</button>
+      <div style="font-size:11px;color:#7A7A86;margin-top:12px;">لوحة الإدارة الويب v4.5 • تطوير سومر للبرمجيات</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase v9 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBBxi7QaM883aP3buWFiKHKKxs4JiO9pxE",
+      authDomain: "fhhh-b569e.firebaseapp.com",
+      databaseURL: "https://fhhh-b569e-default-rtdb.firebaseio.com",
+      projectId: "fhhh-b569e",
+      storageBucket: "fhhh-b569e.firebasestorage.app",
+      messagingSenderId: "727520197043",
+      appId: "1:727520197043:android:6db2bb3dcbd0f8e1d833c6"
+    };
+    const ONESIGNAL_APP_ID = "a8a30a4b-faf1-4ff2-8763-a3c777d4a28f";
+    const ADMIN_REMEMBER_KEY = "fh_web_admin_ok";
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    let bookings = [];
+    let users = [];
+    let services = [];
+    let addons = [];
+    let shopSettings = {};
+    let bookingFilter = "confirmed";
+    let clientFilter = "all";
+    let selectedIntervalMin = 30;
+    let activeTurnBooking = null;
+    let activeDebtUser = null;
+    let editingServiceId = null;
+    let editingAddonId = null;
+    let pendingResetMode = null;
+    let deferredInstallPrompt = null;
+    let listenersBound = false;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => { t.style.display = "none"; }, 3400);
+    }
+    function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add("open"); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove("open"); }
+    function openSumerModal() { document.getElementById("sumerModal").classList.add("open"); }
+    function closeSumerModal() { document.getElementById("sumerModal").classList.remove("open"); }
+    function fmtIqd(n) { return Number(n || 0).toLocaleString("en-US") + " د.ع"; }
+    function nowDateLabel() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+    function normalizeDigits(s) {
+      return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    }
+    function openWhatsApp(rawPhone, text) {
+      const d = normalizeDigits(rawPhone).replace(/\D/g, "");
+      let intl = d;
+      if (d.startsWith("00964")) intl = d.slice(2);
+      else if (d.startsWith("07")) intl = "964" + d.slice(1);
+      else if (d.startsWith("7") && d.length === 10) intl = "964" + d;
+      if (intl.length < 10) { showToast("لا يوجد رقم واتساب صالح لهذا الزبون"); return; }
+      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(text || "")}`, "_blank", "noopener");
+    }
+
+    function time24ToIraqi(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return "";
+      const [hStr, mStr] = hhmm.split(":");
+      const h24 = parseInt(hStr, 10);
+      const m = parseInt(mStr, 10) || 0;
+      const h12 = h24 === 0 ? 12 : (h24 > 12 ? h24 - 12 : h24);
+      let period = "ليلاً";
+      if (h24 >= 5 && h24 <= 11) period = "صباحاً";
+      else if (h24 >= 12 && h24 <= 14) period = "ظهراً";
+      else if (h24 >= 15 && h24 <= 17) period = "عصراً";
+      else if (h24 >= 18 && h24 <= 23) period = "مساءً";
+      return `${h12}:${String(m).padStart(2, "0")} ${period}`;
+    }
+
+    function iraqiToTime24(str, fallback) {
+      if (!str) return fallback;
+      const clean = normalizeDigits(str).replace(/\s+/g, "");
+      const m = clean.match(/(\d{1,2}):(\d{2})/);
+      if (!m) return fallback;
+      let h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      const isNight = /ليلاً|ليلا/.test(str);
+      const isPm = /مساء|عصر|ظهر|م|PM/i.test(str);
+      const isAm = /صباح|ص|AM/i.test(str) || isNight;
+      if (isNight && h === 12) h = 0;
+      else if (isPm && !isNight && h < 12) h += 12;
+      else if (isAm && h === 12) h = 0;
+      return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    }
+
+    // ==================== AUTH FLOW ====================
+    function toggleLoginPass() {
+      const inp = document.getElementById("loginPass");
+      const btn = document.getElementById("btnToggleLoginPass");
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "إخفاء"; }
+      else { inp.type = "password"; btn.textContent = "إظهار"; }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      const remember = document.getElementById("chkRemember").checked;
+      const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("btnLoginSubmit");
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        const res = await fetch("/api/admin-auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "اسم المستخدم أو كلمة المرور غير صحيحة");
+        }
+        await auth.setPersistence(
+          remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION
+        );
+        await auth.signInWithEmailAndPassword(data.fbEmail, data.fbPass);
+        if (remember) localStorage.setItem(ADMIN_REMEMBER_KEY, "1");
+        else sessionStorage.setItem(ADMIN_REMEMBER_KEY, "1");
+        enterDashboard();
+      } catch (err) {
+        errEl.textContent = err.message || "تعذر تسجيل الدخول";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول إلى لوحة الإدارة";
+      }
+    }
+
+    auth.onAuthStateChanged((user) => {
+      const hasFlag = localStorage.getItem(ADMIN_REMEMBER_KEY) === "1" || sessionStorage.getItem(ADMIN_REMEMBER_KEY) === "1";
+      if (user && user.email && user.email.toLowerCase() === "admin.falah@falahbarber.app" && hasFlag) {
+        enterDashboard();
+      } else {
+        document.getElementById("loginGate").style.display = "flex";
+        document.getElementById("adminShell").style.display = "none";
+      }
+    });
+
+    function enterDashboard() {
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("adminShell").style.display = "block";
+      if (!listenersBound) {
+        listenersBound = true;
+        bindLiveData();
+        initAdminOneSignal();
+      }
+    }
+
+    async function confirmLogout() {
+      closeModal("logoutModal");
+      localStorage.removeItem(ADMIN_REMEMBER_KEY);
+      sessionStorage.removeItem(ADMIN_REMEMBER_KEY);
+      await auth.signOut();
+      location.reload();
+    }
+
+    // ==================== ONESIGNAL ADMIN WEB PUSH ====================
+    function initAdminOneSignal() {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.init({ appId: ONESIGNAL_APP_ID, allowLocalhostAsSecureOrigin: true });
+          if (Notification.permission === "granted") {
+            await OneSignal.User.addTag("role", "admin");
+          }
+        } catch (e) { console.warn("OneSignal init:", e); }
+      });
+    }
+
+    async function enableAdminWebPush() {
+      if (!("Notification" in window)) {
+        showToast("المتصفح لا يدعم الإشعارات — على الآيفون أضف الصفحة للشاشة الرئيسية أولاً");
+        return;
+      }
+      try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+          await OneSignal.Notifications.requestPermission();
+          if (Notification.permission === "granted") {
+            await OneSignal.User.addTag("role", "admin");
+            showToast("تم تفعيل إشعارات الحجز الجديد لجهاز الإدارة");
+          } else {
+            showToast("يرجى السماح بالإشعارات من إعدادات المتصفح");
+          }
+        });
+      } catch (e) {
+        showToast("تعذر تفعيل الإشعارات حالياً");
+      }
+    }
+
+    function handleInstallAdmin() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt = null;
+      } else {
+        showToast("من قائمة المتصفح (مشاركة) اختر «إضافة إلى الشاشة الرئيسية»");
+      }
+    }
+
+    async function sendSecurePush(payload) {
+      const user = auth.currentUser;
+      if (!user) return { ok: false, error: "غير موثق" };
+      const token = await user.getIdToken();
+      const res = await fetch("/api/admin-push", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function sendUserNotification(uid, title, message, type) {
+      if (!uid) return { ok: false };
+      const ref = db.ref(`user_notifications/${uid}`).push();
+      await ref.set({
+        id: ref.key,
+        title, message, type: type || "booking",
+        dateLabel: nowDateLabel(),
+        timestamp: Date.now()
+      });
+      return sendSecurePush({ mode: "user", uid, title, message });
+    }
+
+    // ==================== LIVE FIREBASE LISTENERS ====================
+    function bindLiveData() {
+      db.ref("bookings").on("value", (snap) => {
+        bookings = [];
+        snap.forEach((c) => {
+          const v = c.val();
+          if (v) bookings.push(Object.assign({ id: c.key }, v));
+        });
+        bookings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderStats();
+        renderBookings();
+      });
+
+      db.ref("users").on("value", (snap) => {
+        users = [];
+        snap.forEach((c) => {
+          const v = c.val();
+          if (v) users.push(Object.assign({ uid: c.key }, v));
+        });
+        users.sort((a, b) => (b.deferredBalanceIqd || 0) - (a.deferredBalanceIqd || 0));
+        renderStats();
+        renderClients();
+      });
+
+      db.ref("services").on("value", (snap) => {
+        services = [];
+        snap.forEach((c) => { const v = c.val(); if (v) services.push(Object.assign({ id: c.key }, v)); });
+        renderAdminServices();
+      });
+
+      db.ref("addons").on("value", (snap) => {
+        addons = [];
+        snap.forEach((c) => { const v = c.val(); if (v) addons.push(Object.assign({ id: c.key }, v)); });
+        renderAdminAddons();
+      });
+
+      db.ref("shop_settings").on("value", (snap) => {
+        shopSettings = snap.val() || {};
+        renderShopSettingsUI();
+      });
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      ["home", "bookings", "clients", "settings"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function jumpToSetting(secId) {
+      switchTab("settings");
+      setTimeout(() => {
+        const el = document.getElementById(secId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    }
+
+    // ==================== HOME & STATS ====================
+    function renderStats() {
+      const pending = bookings.filter(b => b.status !== "done" && b.status !== "cancelled").length;
+      const doneList = bookings.filter(b => b.status === "done");
+      const rev = doneList.reduce((acc, b) => acc + (b.usedReward ? 0 : Number(b.priceIqd || 0)), 0);
+      const totalDebt = users.reduce((acc, u) => acc + Number(u.deferredBalanceIqd || 0), 0);
+
+      document.getElementById("kpiPending").textContent = pending;
+      document.getElementById("kpiDone").textContent = doneList.length;
+      document.getElementById("kpiRevenue").textContent = fmtIqd(rev);
+      document.getElementById("kpiDebts").textContent = fmtIqd(totalDebt);
+
+      const b1 = document.getElementById("tilePendingBadge");
+      const b2 = document.getElementById("navPendingDot");
+      b1.textContent = pending; b1.style.display = pending > 0 ? "inline-flex" : "none";
+      b2.textContent = pending; b2.style.display = pending > 0 ? "inline-flex" : "none";
+    }
+
+    function renderShopSettingsUI() {
+      const st = shopSettings.status || "open";
+      const topRow = document.getElementById("topStatusRow");
+      const topTxt = document.getElementById("topStatusText");
+      const pill = document.getElementById("homeStatusPill");
+
+      topRow.className = "top-status";
+      ["stBtnOpen", "stBtnFull", "stBtnClosed"].forEach(id => document.getElementById(id).className = "st-opt");
+
+      if (st === "closed") {
+        topRow.classList.add("closed"); topTxt.textContent = "مغلق مؤقتاً";
+        pill.className = "pill bad"; pill.textContent = "مغلق مؤقتاً";
+        document.getElementById("stBtnClosed").classList.add("active-closed");
+      } else if (st === "full_today") {
+        topRow.classList.add("full"); topTxt.textContent = "مكتمل اليوم";
+        pill.className = "pill"; pill.textContent = "مكتمل اليوم";
+        document.getElementById("stBtnFull").classList.add("active-full");
+      } else {
+        topTxt.textContent = "مفتوح الآن";
+        pill.className = "pill ok"; pill.textContent = "مفتوح الآن";
+        document.getElementById("stBtnOpen").classList.add("active-open");
+      }
+
+      document.getElementById("swMorning").checked = shopSettings.morningEnabled !== false;
+      document.getElementById("swEvening").checked = shopSettings.eveningEnabled !== false;
+      document.getElementById("inMorningStart").value = iraqiToTime24(shopSettings.morningStart, "09:00");
+      document.getElementById("inMorningEnd").value = iraqiToTime24(shopSettings.morningEnd, "13:30");
+      document.getElementById("inEveningStart").value = iraqiToTime24(shopSettings.eveningStart, "16:00");
+      document.getElementById("inEveningEnd").value = iraqiToTime24(shopSettings.eveningEnd, "23:00");
+      toggleShiftInputs();
+      pickInterval(shopSettings.slotIntervalMin === 60 ? 60 : 30);
+
+      document.getElementById("inShopWa").value = shopSettings.whatsappNumber || "";
+      document.getElementById("inMasterNum").value = shopSettings.masterCardNumber || "";
+      document.getElementById("inMasterOwner").value = shopSettings.masterCardOwner || "";
+      document.getElementById("inOfferTitle").value = shopSettings.offerTitle || "";
+      document.getElementById("inOfferSub").value = shopSettings.offerSubtitle || "";
+
+      document.getElementById("inApkUrl").value = shopSettings.apkDownloadUrl || "";
+      document.getElementById("inAppVer").value = shopSettings.appVersion || "v6.2.3";
+      document.getElementById("inAddress").value = shopSettings.addressText || "";
+      document.getElementById("inMapsUrl").value = shopSettings.mapsUrl || "";
+      document.getElementById("inInsta").value = shopSettings.instagramUrl || "";
+      document.getElementById("inTiktok").value = shopSettings.tiktokUrl || "";
+      document.getElementById("inFb").value = shopSettings.facebookUrl || "";
+      document.getElementById("inAbout").value = shopSettings.aboutText || "";
+    }
+
+    async function changeShopStatus(status) {
+      await db.ref("shop_settings").update({ status, closeMessage: status === "open" ? "" : (shopSettings.closeMessage || "") });
+      showToast(status === "open" ? "تم فتح الصالون للحجوزات" : "تم ضبط حالة اليوم: مكتمل");
+    }
+
+    function openCloseShopModal() {
+      document.getElementById("inCloseMsg").value = shopSettings.closeMessage || "الصالون مغلق مؤقتاً وسنعود قريباً بإذن الله";
+      openModal("closeShopModal");
+    }
+
+    async function confirmCloseShop() {
+      const msg = document.getElementById("inCloseMsg").value.trim() || "الصالون مغلق مؤقتاً حالياً";
+      const cancelAll = document.getElementById("chkCancelOnClose").checked;
+      closeModal("closeShopModal");
+      await db.ref("shop_settings").update({ status: "closed", closeMessage: msg });
+      if (cancelAll) {
+        const pending = bookings.filter(b => b.status !== "done" && b.status !== "cancelled");
+        for (const b of pending) {
+          await db.ref(`bookings/${b.id}/status`).set("cancelled");
+          if (b.userId) {
+            await sendUserNotification(b.userId, `اعتذار وإلغاء موعد ${b.code}`, `نعتذر منك، تم إغلاق الصالون مؤقتاً: ${msg}`, "booking");
+          }
+        }
+        showToast(`تم إغلاق الصالون وإلغاء ${pending.length} حجز معلق مع إشعار أصحابها`);
+      } else {
+        showToast("تم إغلاق الصالون مؤقتاً");
+      }
+    }
+
+    // ==================== BOOKINGS TAB ====================
+    function setBookingFilter(f) {
+      bookingFilter = f;
+      ["Confirmed", "Done", "Cancelled", "All"].forEach(k => {
+        document.getElementById("bf" + k).classList.toggle("active", k.toLowerCase() === f);
+      });
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const q = (document.getElementById("bkSearch").value || "").trim().toLowerCase();
+      const filtered = bookings.filter(b => {
+        const st = b.status || "confirmed";
+        if (bookingFilter === "confirmed" && (st === "done" || st === "cancelled")) return false;
+        if (bookingFilter === "done" && st !== "done") return false;
+        if (bookingFilter === "cancelled" && st !== "cancelled") return false;
+        if (q) {
+          const hay = `${b.userName} ${b.userPhone} ${b.code} ${b.serviceName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const box = document.getElementById("bookingsList");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">لا توجد حجوزات ضمن هذا القسم</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(b => {
+        const st = b.status || "confirmed";
+        const pillCls = st === "done" ? "pill ok" : (st === "cancelled" ? "pill bad" : "pill");
+        const pillTxt = st === "done" ? "مكتمل" : (st === "cancelled" ? "ملغى" : "قيد الانتظار");
+        const payTxt = b.paymentMethod === "mastercard" ? "ماستر كارد" : (b.paymentMethod === "deferred" ? "آجل (دين)" : "كاش");
+        const priceTxt = b.usedReward ? "حلاقة مجانية (مكافأة ولاء)" : fmtIqd(b.priceIqd);
+        const isPending = st !== "done" && st !== "cancelled";
+
+        return `
+          <div class="ticket">
+            <div class="ticket-top">
+              <div>
+                <b style="color:var(--gold);font-size:14px;">${esc(b.code || "#FH")}</b>
+                <span style="margin-right:8px;font-weight:900;font-size:14px;">${esc(b.userName || "زبون")}</span>
+              </div>
+              <span class="${pillCls}">${pillTxt}</span>
+            </div>
+            <div class="ticket-meta">
+              ${esc(b.serviceName)} • <b style="color:var(--text);">${priceTxt}</b><br/>
+              ${esc(b.dayLabel)} • <b style="color:var(--emerald);">${esc(b.timeSlot)}</b> • ${payTxt}<br/>
+              <span style="direction:ltr;display:inline-block;">${esc(b.userPhone || "بدون رقم")}</span>
+            </div>
+            ${b.note ? `<div class="ticket-note">ملاحظة: ${esc(b.note)}</div>` : ""}
+            ${isPending && b.userId ? `<button type="button" class="btn btn-gold-soft btn-sm btn-full" style="margin-top:10px;" onclick="openTurnModal('${esc(b.id)}')">نداء الزبون — اقترب موعدك</button>` : ""}
+            ${isPending ? `
+              <div class="btn-row">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="completeBooking('${esc(b.id)}','cash',false)">تمت (كاش)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="completeBooking('${esc(b.id)}','mastercard',false)">تمت (ماستر)</button>
+                <button type="button" class="btn btn-gold-soft btn-sm" onclick="completeBooking('${esc(b.id)}','deferred',true)">تمت (آجل)</button>
+              </div>
+            ` : ""}
+            <div class="btn-row">
+              <button type="button" class="btn btn-wa btn-sm" onclick="waBooking('${esc(b.id)}')">واتساب الزبون</button>
+              ${isPending ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="cancelBooking('${esc(b.id)}')">إلغاء الموعد</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTurnModal(bkId) {
+      activeTurnBooking = bookings.find(x => x.id === bkId) || null;
+      if (!activeTurnBooking) return;
+      document.getElementById("turnModalTitle").textContent = `نداء الزبون: ${activeTurnBooking.userName || activeTurnBooking.code}`;
+      openModal("turnModal");
+    }
+
+    async function sendTurnChoice(which) {
+      const b = activeTurnBooking;
+      closeModal("turnModal");
+      if (!b || !b.userId) return;
+      let title = "اقترب موعد حلاقتك";
+      let body = `أهلاً ${b.userName}، اقترب دورك والكرسي جاهز تقريباً — يمكنك التوجه للمحل الآن (موعدك ${b.timeSlot} • ${b.code}).`;
+      if (which === 1) {
+        title = "دورك الآن في حلاقة فلاح الحسن";
+        body = `أهلاً ${b.userName}، الكرسي جاهز بانتظارك الآن في المحل (${b.serviceName} • ${b.code}).`;
+      } else if (which === 2) {
+        title = "تذكير بموعد حلاقتك";
+        body = `تذكير بموعدك في حلاقة فلاح الحسن: ${b.dayLabel} الساعة ${b.timeSlot} (${b.serviceName} • ${b.code}).`;
+      }
+      showToast("جاري إرسال التنبيه للزبون...");
+      const res = await sendUserNotification(b.userId, title, body, "booking");
+      showToast(res.ok ? `تم إرسال التنبيه إلى ${b.userName}` : "تم حفظ التنبيه بحساب الزبون");
+    }
+
+    async function completeBooking(bkId, method, addToDebt) {
+      const b = bookings.find(x => x.id === bkId);
+      if (!b) return;
+      if (addToDebt && !confirm(`إتمام حلاقة ${b.userName} وإضافة ${fmtIqd(b.priceIqd)} إلى حسابه الآجل؟`)) return;
+
+      await db.ref(`bookings/${b.id}`).update({ status: "done", paymentMethod: method });
+
+      if (b.userId) {
+        const uSnap = await db.ref(`users/${b.userId}`).get();
+        if (uSnap.exists()) {
+          const u = uSnap.val() || {};
+          let loyalty = Number(u.loyaltyPoints || 0);
+          let freeCuts = Number(u.freeCutsAvailable || 0);
+          const accPts = Number(u.accountPoints || 0) + 25;
+          const visits = Number(u.totalVisits || 0) + 1;
+          let debt = Number(u.deferredBalanceIqd || 0);
+
+          if (b.usedReward) {
+            if (freeCuts > 0) freeCuts--;
+            else if (loyalty >= 5) loyalty -= 5;
+          } else {
+            loyalty++;
+            if (loyalty >= 5) { loyalty = 0; freeCuts++; }
+          }
+
+          const updates = {
+            loyaltyPoints: loyalty,
+            freeCutsAvailable: freeCuts,
+            accountPoints: accPts,
+            totalVisits: visits
+          };
+
+          if (addToDebt && !b.usedReward && Number(b.priceIqd || 0) > 0) {
+            debt += Number(b.priceIqd || 0);
+            updates.deferredBalanceIqd = debt;
+            updates.deferredStatus = "unpaid";
+            const txRef = db.ref(`debts/${b.userId}/transactions`).push();
+            await txRef.set({
+              id: txRef.key,
+              description: `حلاقة آجلة: ${b.serviceName} (${b.code})`,
+              amountIqd: Number(b.priceIqd || 0),
+              type: "charge",
+              dateLabel: nowDateLabel(),
+              timestamp: Date.now()
+            });
+          }
+          await db.ref(`users/${b.userId}`).update(updates);
+        }
+
+        const msg = addToDebt
+          ? `نعيماً! تمت حلاقتك (${b.serviceName}) وسُجل ${fmtIqd(b.priceIqd)} على حسابك الآجل + أضيفت نقاط الولاء.`
+          : `نعيماً! تمت حلاقتك (${b.serviceName}) بنجاح وأضيفت نقاط الولاء إلى حسابك.`;
+        await sendUserNotification(b.userId, "نعيماً — تم إتمام موعدك", msg, "booking");
+      }
+      showToast("تم إتمام الحلاقة وتحديث النقاط بنجاح");
+    }
+
+    async function cancelBooking(bkId) {
+      const b = bookings.find(x => x.id === bkId);
+      if (!b || !confirm(`هل تريد إلغاء موعد ${b.userName} (${b.code})؟`)) return;
+      await db.ref(`bookings/${b.id}/status`).set("cancelled");
+      if (b.userId) {
+        await sendUserNotification(b.userId, `تحديث على موعدك ${b.code}`, `تم إلغاء موعدك (${b.serviceName} - ${b.dayLabel} ${b.timeSlot}) من قبل الإدارة.`, "booking");
+      }
+      showToast("تم إلغاء الموعد وإشعار الزبون");
+    }
+
+    function waBooking(bkId) {
+      const b = bookings.find(x => x.id === bkId);
+      if (!b) return;
+      openWhatsApp(b.userPhone, `مرحباً ${b.userName}، بخصوص حجزك ${b.code} في حلاقة فلاح الحسن (${b.dayLabel} - ${b.timeSlot}).`);
+    }
+
+    function openWalkinModal() {
+      const sel = document.getElementById("wiService");
+      sel.innerHTML = services.length
+        ? services.map(s => `<option value="${esc(s.id)}">${esc(s.name)} — ${fmtIqd(s.priceIqd)}</option>`).join("")
+        : `<option value="">حلاقة عامة — 10,000 د.ع</option>`;
+      document.getElementById("wiName").value = "";
+      document.getElementById("wiPhone").value = "";
+      document.getElementById("wiSlot").value = "حضوري الآن";
+      openModal("walkinModal");
+    }
+
+    async function submitWalkin() {
+      const name = document.getElementById("wiName").value.trim() || "زبون حضوري";
+      const phone = document.getElementById("wiPhone").value.trim();
+      const srvId = document.getElementById("wiService").value;
+      const srv = services.find(s => s.id === srvId);
+      const slot = document.getElementById("wiSlot").value.trim() || "حضوري الآن";
+      const id = "BK-W-" + Date.now();
+      const code = "#FH-" + (1000 + (Date.now() % 8999));
+
+      await db.ref(`bookings/${id}`).set({
+        id, code, userId: "", userName: name, userPhone: phone,
+        serviceName: srv ? srv.name : "حلاقة عامة",
+        priceIqd: srv ? Number(srv.priceIqd || 0) : 10000,
+        dayLabel: "اليوم", timeSlot: slot, paymentMethod: "cash",
+        note: "حجز حضوري من الإدارة", usedReward: false,
+        status: "confirmed", createdAt: Date.now()
+      });
+      closeModal("walkinModal");
+      showToast(`تم تسجيل الحجز الحضوري (${code})`);
+    }
+
+    // ==================== CLIENTS & DEBTS TAB ====================
+    function setClientFilter(f) {
+      clientFilter = f;
+      document.getElementById("cfAll").classList.toggle("active", f === "all");
+      document.getElementById("cfDebt").classList.toggle("active", f === "debt");
+      renderClients();
+    }
+
+    function renderClients() {
+      const q = (document.getElementById("clSearch").value || "").trim().toLowerCase();
+      const list = users.filter(u => {
+        if (clientFilter === "debt" && Number(u.deferredBalanceIqd || 0) <= 0) return false;
+        if (q && !`${u.name} ${u.phone} ${u.email}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const box = document.getElementById("clientsList");
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">لا يوجد زبائن مطابقون</div>`;
+        return;
+      }
+      box.innerHTML = list.map(u => {
+        const debt = Number(u.deferredBalanceIqd || 0);
+        return `
+          <div class="ticket">
+            <div class="ticket-top">
+              <div>
+                <div style="font-size:14.5px;font-weight:900;">${esc(u.name || "مستخدم")}</div>
+                <div style="font-size:12px;color:var(--muted);direction:ltr;text-align:right;">${esc(u.phone || u.email || "")}</div>
+              </div>
+              <span class="pill ${debt > 0 ? "bad" : "ok"}">${debt > 0 ? fmtIqd(debt) : "مسدّد"}</span>
+            </div>
+            <div class="ticket-meta">
+              الزيارات: <b>${u.totalVisits || 0}</b> • الولاء: <b>${u.loyaltyPoints || 0}/5</b> • مجانية: <b style="color:var(--emerald);">${u.freeCutsAvailable || 0}</b> • خصم: <b style="color:var(--gold);">${u.discountPercent || 0}%</b>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-gold-soft btn-sm" onclick="openDebtModal('${esc(u.uid)}')">إدارة الدين</button>
+              ${debt > 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="sendSingleDebtReminder('${esc(u.uid)}')">تذكير بالدين</button>` : ""}
+              <button type="button" class="btn btn-outline btn-sm" onclick="editClientDiscount('${esc(u.uid)}')">خصم %</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-wa btn-sm" onclick="openWhatsApp('${esc(u.phone || "")}','مرحباً ${esc(u.name || "")}، معك صالون حلاقة فلاح الحسن.')">واتساب</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="unlockDevice('${esc(u.uid)}')">فك قفل الجهاز</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDebtModal(uid) {
+      activeDebtUser = users.find(u => u.uid === uid) || null;
+      if (!activeDebtUser) return;
+      document.getElementById("debtModalTitle").textContent = `الحساب الآجل: ${activeDebtUser.name}`;
+      document.getElementById("debtModalSub").textContent = `الرصيد المستحق الحالي: ${fmtIqd(activeDebtUser.deferredBalanceIqd || 0)}`;
+      document.getElementById("inDebtAmount").value = "";
+      document.getElementById("inDebtDesc").value = "";
+      openModal("debtModal");
+    }
+
+    async function applyDebtChange(mode) {
+      const u = activeDebtUser;
+      const amt = parseInt(document.getElementById("inDebtAmount").value, 10) || 0;
+      const desc = document.getElementById("inDebtDesc").value.trim();
+      if (!u || amt <= 0) { showToast("أدخل مبلغاً صحيحاً"); return; }
+
+      const current = Number(u.deferredBalanceIqd || 0);
+      const next = mode === "pay" ? Math.max(0, current - amt) : (current + amt);
+      await db.ref(`users/${u.uid}`).update({
+        deferredBalanceIqd: next,
+        deferredStatus: next > 0 ? "unpaid" : "paid"
+      });
+      const txRef = db.ref(`debts/${u.uid}/transactions`).push();
+      await txRef.set({
+        id: txRef.key,
+        description: desc || (mode === "pay" ? "تسديد دفعة من الحساب الآجل" : "إضافة مبلغ للحساب الآجل"),
+        amountIqd: amt,
+        type: mode === "pay" ? "payment" : "charge",
+        dateLabel: nowDateLabel(),
+        timestamp: Date.now()
+      });
+
+      const title = mode === "pay" ? "تأكيد تسديد دفعة" : "تحديث الحساب الآجل";
+      const body = mode === "pay"
+        ? `تم تسجيل تسديد ${fmtIqd(amt)} من حسابك الآجل. المتبقي: ${fmtIqd(next)}.`
+        : `تمت إضافة ${fmtIqd(amt)} إلى حسابك الآجل. الإجمالي الحالي: ${fmtIqd(next)}.`;
+      await sendUserNotification(u.uid, title, body, "debt");
+      closeModal("debtModal");
+      showToast("تم تحديث الحساب الآجل وإشعار الزبون");
+    }
+
+    async function sendSingleDebtReminder(uid) {
+      const u = users.find(x => x.uid === uid);
+      if (!u) return;
+      const title = "تذكير بالحساب الآجل";
+      const body = `مرحباً ${u.name}، نود تذكيرك بوجود رصيد آجل مستحق قدره ${fmtIqd(u.deferredBalanceIqd)} في حلاقة فلاح الحسن.`;
+      const res = await sendUserNotification(u.uid, title, body, "debt");
+      showToast(res.ok ? `تم إرسال تذكير الدين إلى ${u.name}` : "تم حفظ التذكير داخل حساب الزبون");
+    }
+
+    async function sendBulkDebtReminders() {
+      const debtors = users.filter(u => Number(u.deferredBalanceIqd || 0) > 0);
+      if (!debtors.length) { showToast("لا يوجد زبائن عليهم دين حالياً"); return; }
+      if (!confirm(`إرسال تذكير دين لجميع أصحاب الديون (${debtors.length} زبون)؟`)) return;
+      for (const u of debtors) {
+        const body = `مرحباً ${u.name}، تذكير ودي بوجود رصيد آجل مستحق قدره ${fmtIqd(u.deferredBalanceIqd)} في حلاقة فلاح الحسن.`;
+        await sendUserNotification(u.uid, "تذكير بالحساب الآجل", body, "debt");
+      }
+      showToast(`تم إرسال التذكير إلى ${debtors.length} زبون`);
+    }
+
+    async function editClientDiscount(uid) {
+      const u = users.find(x => x.uid === uid);
+      if (!u) return;
+      const val = prompt(`أدخل نسبة الخصم لـ ${u.name} (من 0 إلى 100):`, String(u.discountPercent || 0));
+      if (val === null) return;
+      const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      await db.ref(`users/${uid}/discountPercent`).set(pct);
+      showToast(`تم تحديث خصم ${u.name} إلى ${pct}%`);
+    }
+
+    async function unlockDevice(uid) {
+      const snap = await db.ref("device_locks").get();
+      let removed = 0;
+      const promises = [];
+      snap.forEach((c) => {
+        if (c.child("uid").val() === uid) {
+          promises.push(c.ref.remove());
+          removed++;
+        }
+      });
+      await Promise.all(promises);
+      showToast(removed > 0 ? "تم فك قفل الجهاز بنجاح" : "لا يوجد قفل جهاز مسجل لهذا الزبون");
+    }
+
+    // ==================== SETTINGS TAB ====================
+    async function sendBroadcast() {
+      const title = document.getElementById("bcTitle").value.trim() || "تنبيه من حلاقة فلاح الحسن";
+      const message = document.getElementById("bcBody").value.trim();
+      if (!message) { showToast("اكتب نص الإشعار أولاً"); return; }
+      const btn = document.getElementById("btnSendBroadcast");
+      btn.disabled = true;
+      try {
+        const ref = db.ref("notifications").push();
+        await ref.set({ id: ref.key, title, message, type: "general", dateLabel: nowDateLabel(), timestamp: Date.now() });
+        const res = await sendSecurePush({ mode: "all", title, message });
+        document.getElementById("bcTitle").value = "";
+        document.getElementById("bcBody").value = "";
+        showToast(res.ok ? "تم إرسال الإشعار الجماعي للجميع بنجاح" : "تم حفظ الإشعار بالتطبيق (" + (res.error || "تحقق من OneSignal") + ")");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function toggleShiftInputs() {
+      document.getElementById("boxMorningTimes").style.display = document.getElementById("swMorning").checked ? "grid" : "none";
+      document.getElementById("boxEveningTimes").style.display = document.getElementById("swEvening").checked ? "grid" : "none";
+    }
+
+    function pickInterval(min) {
+      selectedIntervalMin = min === 60 ? 60 : 30;
+      document.getElementById("btnInt30").className = selectedIntervalMin === 30 ? "st-opt active-open" : "st-opt";
+      document.getElementById("btnInt60").className = selectedIntervalMin === 60 ? "st-opt active-open" : "st-opt";
+    }
+
+    async function saveShopAndShiftSettings() {
+      const mEn = document.getElementById("swMorning").checked;
+      const eEn = document.getElementById("swEvening").checked;
+      const mStart = time24ToIraqi(document.getElementById("inMorningStart").value);
+      const mEnd = time24ToIraqi(document.getElementById("inMorningEnd").value);
+      const eStart = time24ToIraqi(document.getElementById("inEveningStart").value);
+      const eEnd = time24ToIraqi(document.getElementById("inEveningEnd").value);
+
+      const parts = [];
+      if (mEn && mStart && mEnd) parts.push(`${mStart} - ${mEnd}`);
+      if (eEn && eStart && eEnd) parts.push(`${eStart} - ${eEnd}`);
+
+      await db.ref("shop_settings").update({
+        morningEnabled: mEn, morningStart: mStart, morningEnd: mEnd,
+        eveningEnabled: eEn, eveningStart: eStart, eveningEnd: eEnd,
+        slotIntervalMin: selectedIntervalMin,
+        workHours: parts.join(" | "),
+        whatsappNumber: document.getElementById("inShopWa").value.trim(),
+        masterCardNumber: document.getElementById("inMasterNum").value.trim(),
+        masterCardOwner: document.getElementById("inMasterOwner").value.trim(),
+        offerTitle: document.getElementById("inOfferTitle").value.trim(),
+        offerSubtitle: document.getElementById("inOfferSub").value.trim()
+      });
+      showToast("تم حفظ أوقات الدوام والإعدادات ومزامنتها فوراً");
+    }
+
+    async function saveWebsiteSettings() {
+      await db.ref("shop_settings").update({
+        apkDownloadUrl: document.getElementById("inApkUrl").value.trim(),
+        appVersion: document.getElementById("inAppVer").value.trim(),
+        addressText: document.getElementById("inAddress").value.trim(),
+        mapsUrl: document.getElementById("inMapsUrl").value.trim(),
+        instagramUrl: document.getElementById("inInsta").value.trim(),
+        tiktokUrl: document.getElementById("inTiktok").value.trim(),
+        facebookUrl: document.getElementById("inFb").value.trim(),
+        aboutText: document.getElementById("inAbout").value.trim()
+      });
+      showToast("تم تحديث إعدادات الموقع الإلكتروني بنجاح");
+    }
+
+    // Services & Addons CRUD
+    function renderAdminServices() {
+      const box = document.getElementById("adminServicesList");
+      if (!services.length) { box.innerHTML = `<div class="sub-muted">لا توجد خدمات مضافة بعد</div>`; return; }
+      box.innerHTML = services.map(s => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">${esc(s.name)}</div>
+            <div class="sub-muted">${esc(s.category || "الشعر")} • ${fmtIqd(s.priceIqd)} • ${s.durationMin || 30} د</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openServiceModal('${esc(s.id)}')">تعديل</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteService('${esc(s.id)}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openServiceModal(id) {
+      editingServiceId = id;
+      const s = id ? services.find(x => x.id === id) : null;
+      document.getElementById("srvModalTitle").textContent = s ? "تعديل الخدمة" : "إضافة خدمة جديدة";
+      document.getElementById("inSrvName").value = s ? s.name : "";
+      document.getElementById("inSrvCat").value = s ? (s.category || "الشعر") : "الشعر";
+      document.getElementById("inSrvPrice").value = s ? (s.priceIqd || 0) : "";
+      document.getElementById("inSrvDur").value = s ? (s.durationMin || 30) : 30;
+      openModal("serviceModal");
+    }
+
+    async function saveService() {
+      const name = document.getElementById("inSrvName").value.trim();
+      const category = document.getElementById("inSrvCat").value.trim() || "الشعر";
+      const priceIqd = parseInt(document.getElementById("inSrvPrice").value, 10) || 0;
+      const durationMin = parseInt(document.getElementById("inSrvDur").value, 10) || 30;
+      if (!name) { showToast("أدخل اسم الخدمة"); return; }
+      const id = editingServiceId || ("srv_" + Date.now());
+      await db.ref(`services/${id}`).set({ id, name, category, priceIqd, durationMin });
+      closeModal("serviceModal");
+      showToast("تم حفظ الخدمة بنجاح");
+    }
+
+    async function deleteService(id) {
+      if (!confirm("حذف هذه الخدمة نهائياً؟")) return;
+      await db.ref(`services/${id}`).remove();
+      showToast("تم حذف الخدمة");
+    }
+
+    function renderAdminAddons() {
+      const box = document.getElementById("adminAddonsList");
+      if (!addons.length) { box.innerHTML = `<div class="sub-muted">لا توجد إضافات بعد</div>`; return; }
+      box.innerHTML = addons.map(a => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">${esc(a.name)}</div>
+            <div class="sub-muted">+${fmtIqd(a.priceIqd)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAddonModal('${esc(a.id)}')">تعديل</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteAddon('${esc(a.id)}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openAddonModal(id) {
+      editingAddonId = id;
+      const a = id ? addons.find(x => x.id === id) : null;
+      document.getElementById("addonModalTitle").textContent = a ? "تعديل الإضافة" : "إضافة سريعة جديدة";
+      document.getElementById("inAddonName").value = a ? a.name : "";
+      document.getElementById("inAddonPrice").value = a ? (a.priceIqd || 0) : "";
+      openModal("addonModal");
+    }
+
+    async function saveAddon() {
+      const name = document.getElementById("inAddonName").value.trim();
+      const priceIqd = parseInt(document.getElementById("inAddonPrice").value, 10) || 0;
+      if (!name) { showToast("أدخل اسم الإضافة"); return; }
+      const id = editingAddonId || ("add_" + Date.now());
+      await db.ref(`addons/${id}`).set({ id, name, priceIqd });
+      closeModal("addonModal");
+      showToast("تم حفظ الإضافة بنجاح");
+    }
+
+    async function deleteAddon(id) {
+      if (!confirm("حذف هذه الإضافة؟")) return;
+      await db.ref(`addons/${id}`).remove();
+      showToast("تم حذف الإضافة");
+    }
+
+    // Admin Credentials Sync
+    async function saveAdminCreds() {
+      const u = document.getElementById("inNewAdminUser").value.trim();
+      const p = document.getElementById("inNewAdminPass").value.trim();
+      if (u.length < 3 || p.length < 6) {
+        showToast("اسم المستخدم 3 أحرف على الأقل وكلمة المرور 6 أحرف على الأقل");
+        return;
+      }
+      await db.ref("admin_config").update({ username: u, password: p });
+      closeModal("credsModal");
+      document.getElementById("inNewAdminUser").value = "";
+      document.getElementById("inNewAdminPass").value = "";
+      showToast("تم تحديث بيانات الدخول ومزامنتها مع تطبيق الأندرويد");
+    }
+
+    // 3-Mode Protected Reset
+    function openResetModal(mode) {
+      pendingResetMode = mode;
+      document.getElementById("inResetConfirm").value = "";
+      const t = document.getElementById("resetModalTitle");
+      const d = document.getElementById("resetModalDesc");
+      if (mode === "points_debts") {
+        t.textContent = "تصفير النقاط والديون والحجوزات";
+        d.textContent = "سيتم تصفير نقاط الولاء والحساب والزيارات والحلاقات المجانية والديون لجميع المستخدمين ومسح الحجوزات والإشعارات — مع بقاء حسابات المستخدمين وجميع خدمات وإعدادات الإدارة كما هي.";
+      } else if (mode === "data_only") {
+        t.textContent = "تصفير الحسابات والحجوزات والديون";
+        d.textContent = "سيتم مسح جميع حسابات المستخدمين والحجوزات والديون والإشعارات وأقفال الأجهزة — مع بقاء خدمات وإعدادات ودخول الإدارة كما هي.";
+      } else {
+        t.textContent = "تصفير شامل لكل شيء";
+        d.textContent = "سيتم مسح جميع الحسابات والحجوزات والديون والإشعارات والخدمات والإضافات والعروض (مع بقاء بيانات دخول الإدارة فقط).";
+      }
+      openModal("resetModal");
+    }
+
+    async function executeReset() {
+      if (document.getElementById("inResetConfirm").value.trim() !== "تصفير") {
+        showToast("يجب كتابة كلمة (تصفير) بشكل صحيح للتأكيد");
+        return;
+      }
+      const btn = document.getElementById("btnExecReset");
+      btn.disabled = true;
+      try {
+        const uidSet = new Set();
+        users.forEach(u => { if (u.uid) uidSet.add(u.uid); });
+        bookings.forEach(b => { if (b.userId) uidSet.add(b.userId); });
+
+        const ops = [];
+        if (pendingResetMode === "points_debts") {
+          const zeroFields = {
+            accountPoints: 0, loyaltyPoints: 0, freeCutsAvailable: 0,
+            totalVisits: 0, discountPercent: 0, deferredBalanceIqd: 0, deferredStatus: "paid"
+          };
+          uidSet.forEach(uid => {
+            ops.push(db.ref(`users/${uid}`).update(zeroFields));
+            ops.push(db.ref(`debts/${uid}`).remove());
+            ops.push(db.ref(`user_notifications/${uid}`).remove());
+          });
+          ops.push(db.ref("bookings").remove());
+          ops.push(db.ref("notifications").remove());
+        } else {
+          uidSet.forEach(uid => {
+            ops.push(db.ref(`debts/${uid}`).remove());
+            ops.push(db.ref(`user_notifications/${uid}`).remove());
+          });
+          ops.push(db.ref("bookings").remove());
+          ops.push(db.ref("users").remove());
+          ops.push(db.ref("notifications").remove());
+          ops.push(db.ref("device_locks").remove());
+          ops.push(db.ref("phone_index").remove());
+          if (pendingResetMode === "full") {
+            ops.push(db.ref("services").remove());
+            ops.push(db.ref("addons").remove());
+            ops.push(db.ref("shop_settings").update({
+              status: "open", closeMessage: "", offerTitle: "", offerSubtitle: "", offerServiceId: ""
+            }));
+          }
+        }
+        await Promise.all(ops);
+        closeModal("resetModal");
+        showToast(`تم التصفير بنجاح (${uidSet.size} حساب)`);
+      } catch (err) {
+        showToast("تعذر إتمام بعض خطوات التصفير: " + (err.message || ""));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
