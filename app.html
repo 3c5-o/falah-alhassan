@@ -1275,6 +1275,10 @@
 
     // Auth Lifecycle
     auth.onAuthStateChanged((user) => {
+      if (user && user.email && user.email.toLowerCase() === 'admin.falah@falahbarber.app') {
+        auth.signOut().catch(() => {});
+        return;
+      }
       currentUser = user;
       if (!user) {
         attachLiveUserNotifications(null);
